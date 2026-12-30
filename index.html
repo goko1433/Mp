@@ -1,0 +1,473 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffaf5"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>PiyangoLab • Milli Piyango Simülasyonu 2026</title>
+<style>:root{--red:#c91f37;--ink:#251e25;--muted:#756d73;--line:#e8e3df;--surface:#fff;--bg:#f7f6f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}button,input,select{font:inherit;color:inherit;min-width:0}button,a,select{touch-action:manipulation}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;background:none;border:0;padding:0;transition:background .15s,transform .15s,filter .15s;-webkit-tap-highlight-color:transparent}button:active{transform:scale(.97)}button:disabled{opacity:.52;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ed8f42;outline-offset:2px}button svg,h2 svg{width:20px;height:20px;flex:none}a,.link{color:var(--red)}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h2{font-size:20px;letter-spacing:-.6px;display:flex;align-items:center;gap:10px}h2 svg{color:var(--red);width:23px;height:23px}h3{font-size:16px;margin:20px 0 8px}
+.wrap{width:min(1136px,93%);margin:auto}header{background:white;border-bottom:1px solid var(--line)}.top,nav,.controls,.heading,.row,.actions,.brand,footer,#replayBar{display:flex;align-items:center;justify-content:space-between}.top{height:76px}.brand{font-size:25px;font-weight:800;letter-spacing:-1.2px}.brand>svg{margin-right:7px}.brand span{color:var(--red)}nav{gap:10px;margin-right:5%}nav button{color:#635e60;padding:11px 16px;border-radius:12px;font-size:14px}nav button.selected,nav button:hover,.controls button:hover{color:var(--red);background:#fff0f1}.controls{gap:10px}.controls button,#close,.square{width:40px;height:40px;border:1px solid var(--line);border-radius:50%}
+.stage{position:relative;isolation:isolate;margin:24px 0 20px;overflow:hidden;border-radius:26px;background:radial-gradient(ellipse at 50% 78%,#f33032 0%,#c5092b 40%,#880525 72%,#46081e);box-shadow:0 6px 16px #47102216;color:#fff;text-align:center}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}#fx{z-index:1}.center{padding:28px 0 18px;display:flex;align-items:center;flex-direction:column}
+#date,#quick{border:1px solid #ffdfcb61;background:#59031b50;color:#fff9f5;border-radius:50px;font-size:14px;min-height:38px;padding:0 16px;gap:10px}
+#date svg{width:16px}.eyebrow{margin-top:22px;font-size:13px;font-weight:700;letter-spacing:3.5px;color:#ffe4a2;display:flex;align-items:center;gap:14px}.eyebrow:before,.eyebrow:after{content:"";height:1px;width:48px;background:linear-gradient(90deg,transparent,#ffdf8e)}.eyebrow:after{transform:rotate(180deg)}
+h1{font-size:clamp(50px,6.4vw,80px);line-height:1.14;letter-spacing:-.044em;font-weight:850;background:linear-gradient(#fffbe0 12%,#ffe7a4 54%,#ffbd4d 96%);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #a34216) drop-shadow(0 5px 9px #59000050)}
+#balls{display:flex;gap:clamp(6px,1vw,14px);margin:22px 0 27px}.ball{width:clamp(46px,6vw,72px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 25%,white 5%,#fffdf5 27%,#ffe9d4 55%,#ebc098 77%,#fff0cf 91%);display:grid;place-items:center;color:#922038;font-size:clamp(24px,3.4vw,40px);font-weight:800;box-shadow:inset 0 2px 2px 1px #fffde5,inset 0 -3px 5px #b455293d,0 5px 0 #7e071d75,0 10px 15px #49041270;line-height:1}.ball.idle{color:#af5153;font-size:clamp(20px,2.8vw,34px)}.pop{animation:pop .43s cubic-bezier(.2,.95,.35,1.4)}@keyframes pop{from{transform:translateY(-25px) rotate(-18deg) scale(.72)}to{transform:none}}
+.actions{gap:12px}.gold{background:linear-gradient(#ffe69a,#ffbd3a);color:#5c2508;box-shadow:inset 0 2px #fff3bc,0 4px 0 #cd751b,0 7px 17px #55001270;border-radius:40px;padding:0 35px;min-height:54px;font-size:18px;font-weight:750;letter-spacing:-.3px;gap:12px}.gold:hover,.primary:hover,#date:hover,#quick:hover{filter:brightness(1.08)}#quick{width:52px;height:52px;background:#59031961}#quick svg{width:23px;height:23px}#status{margin-top:16px;color:#ffe9da;font-size:13px;min-height:19px;text-shadow:0 1px 4px #340410}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel,#result,#replayBar{padding:23px 25px;background:var(--surface);border:1px solid var(--line);border-radius:21px;box-shadow:0 3px 8px #40162304;min-width:0}.heading{gap:8px;margin-bottom:18px;min-height:30px}.link{font-size:14px;gap:6px}.link svg{width:17px;height:17px}.link:hover{text-decoration:underline}.muted,.note,footer{color:var(--muted)}.note{font-size:13px;line-height:1.5}#range{margin-top:10px}
+#types,.summary,.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#types button,.choices button,.secondary{position:relative;padding:12px 8px;border-radius:13px;border:1px solid #e1dcda;flex-direction:column;gap:2px;font-size:15px}#types b{font-size:14px;color:#73696a;font-weight:500}#types button[aria-pressed=true],.choices .active{border:1px solid var(--red);box-shadow:inset 0 0 0 .6px var(--red);background:#fff4f3;color:var(--red)}#types [aria-pressed=true] b{color:var(--red)}#types [aria-pressed=true]:after{content:"✓";position:absolute;top:6px;right:6px;background:var(--red);color:white;border-radius:50%;width:15px;font-size:11px}
+.label{margin:18px 0 8px;font-weight:600;font-size:14px}form{display:flex;gap:12px}input,select{border:1px solid #ded9d8;border-radius:12px;background:white;width:100%;padding:12px;font-size:16px}#number{font-size:23px;letter-spacing:.26em;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;padding:10px 0 10px .26em}.primary{background:var(--red);border-radius:12px;min-height:48px;color:white;padding:0 21px;flex-shrink:0}.wallet{display:flex;flex-direction:column}small{display:inline-grid;place-items:center;min-width:25px;height:25px;background:#ffedec;border-radius:14px;padding:0 7px;color:var(--red);font-weight:700;font-size:13px}
+#tickets{max-height:294px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}.ticket{position:relative;display:flex;min-height:142px;align-items:stretch;color:#941229;background:#ffede4;border-radius:14px;overflow:hidden;isolation:isolate;flex-shrink:0;--per:75%;mask:radial-gradient(circle 9px at var(--per) 0,transparent 96%,black) top/100% 51% no-repeat,radial-gradient(circle 9px at var(--per) 100%,transparent 96%,black) bottom/100% 51% no-repeat}
+.ticket svg.art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.mainTicket{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;width:var(--per);padding-left:5%;border-right:1.5px dashed #be364983}.mainTicket strong{font-size:clamp(24px,2.9vw,36px);letter-spacing:.12em;line-height:1.25;font-variant-numeric:tabular-nums}.mainTicket span{font-size:12px;font-weight:600}.mainTicket b{font-size:12px;letter-spacing:1.4px}.stub{flex:1;flex-direction:column;gap:4px}.stub b{font-size:18px}.stub span{font-size:12px}.barcode{width:66%;height:23px;margin-top:5px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 3px,currentColor 3px 5px,transparent 5px 6px,currentColor 6px 10px,transparent 10px 12px,currentColor 12px 13px,transparent 13px 16px)}
+.ticket .remove{position:absolute;right:0;top:0;width:34px;height:32px}.remove svg{width:17px} .bill{margin-top:16px;border-top:1px dashed #dfd8d6;padding-top:14px;color:var(--muted);font-size:14px}.bill strong{font-size:19px;color:var(--ink)}footer{font-size:12px;padding:24px 0 32px;gap:10px}#replayBar{margin-top:16px;padding:16px 22px;gap:12px}
+body:has(dialog[open]){overflow:hidden}dialog{width:min(580px,96%);max-height:88dvh;border:none;border-radius:24px;padding:0;color:var(--ink);box-shadow:0 24px 80px #24041430}dialog::backdrop{background:#21091780;backdrop-filter:blur(4px)}dialog>.heading{padding:17px 21px;position:sticky;top:0;background:white;z-index:3;border-bottom:1px solid var(--line);margin:0}#body{padding:20px 22px;overflow-wrap:anywhere}#body p{margin:0 0 14px}#body .primary{width:100%;margin-top:16px}.secondary{padding:10px 16px;font-size:14px;flex-direction:row}.secondary:hover,.choices button:hover,.item:hover{background:#faf5f3}.item{display:flex;text-align:left;width:100%;justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 5px;font-size:15px;gap:10px}.item span:last-child{text-align:right}.item em,.summary span{font-size:12px;color:var(--muted);font-style:normal;display:block;font-weight:400}.item.active{color:var(--red)}.summary{margin:14px 0}.summary>div{background:var(--bg);border-radius:12px;padding:12px;min-width:0}.summary b{font-size:16px;overflow-wrap:anywhere}.profit{color:#157753}.loss{color:var(--red)}.full{width:100%;margin-top:12px}
+#result{margin-bottom:18px}#result .heading{margin-bottom:10px}details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer}summary b{float:right}.numbers{display:flex;gap:6px;flex-wrap:wrap;font:14px monospace;margin:10px 0}.numbers span{background:#f6f4f3;border-radius:6px;padding:4px 6px}.numbers .hit{color:#176345;background:#d2f4dd;font-weight:bold}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--line);padding:10px 0}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:var(--muted)}#toast{position:fixed;z-index:8;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#2c2226;color:white;font-size:14px;box-shadow:0 6px 25px #24121e30;border-radius:15px;padding:13px 19px;width:max-content;max-width:92vw;text-align:center;pointer-events:none}.empty{margin:auto;text-align:center;color:var(--muted);padding:26px 0}.error{color:var(--red);margin-top:8px}.graph{margin:12px 0;width:100%;height:auto}.hint{background:#fff5e5;padding:10px 12px;border-radius:10px;font-size:13px;color:#7c4c1f}.stack{display:grid;gap:10px}
+@media(max-width:980px){nav{gap:3px;margin:0}nav button{padding:10px;font-size:13px}.panel{padding:18px}.grid{gap:14px}.primary{padding:0 14px}.ticket{min-height:135px}#types button{font-size:14px}.heading h2{font-size:18px}#number{letter-spacing:.14em}.stub b{font-size:16px}}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.wrap{max-width:650px}.top{height:62px}.brand{font-size:22px}.brand>svg{width:36px}.controls button{height:37px;width:37px}nav{position:fixed;bottom:0;left:0;right:0;z-index:4;background:#fffcfaf7;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 3% calc(6px + env(safe-area-inset-bottom))}nav button{flex:1;flex-direction:column;gap:4px;font-size:11px;padding:6px 1px}nav .selected{background:none!important}body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}#toast{bottom:calc(78px + env(safe-area-inset-bottom))}.stage{margin:14px 0;border-radius:20px}.center{padding:22px 0 15px}.mainTicket strong{font-size:30px}footer{flex-direction:column;text-align:center;font-size:11px;gap:5px}#replayBar{display:grid;justify-content:stretch}.eyebrow{margin-top:20px;font-size:11px}.ticket{min-height:128px}#status{font-size:12px}.stub b{font-size:16px}.heading{margin-bottom:12px}#tickets{max-height:270px;flex:auto}#result{padding:16px}}
+@media(max-width:540px){#date{font-size:12px;gap:6px;padding:0 10px;min-height:34px}#date svg{width:14px}h1{font-size:11vw;margin-top:3px}#balls{gap:1.35vw;margin:20px 0 24px}.ball{width:10.4vw;font-size:6.4vw}.ball.idle{font-size:5.4vw}.gold{min-height:46px;padding:0 23px;font-size:16px}#quick{width:45px;height:45px}.panel{padding:16px}.heading h2{font-size:17px;gap:7px}h2 svg{width:20px}.link{font-size:13px}#types{gap:7px}#types button{padding:9px 4px;font-size:13px}#types b{font-size:13px}#types [aria-pressed=true]:after{font-size:9px;top:3px;right:3px;width:12px}.label{margin:14px 0 6px}#number{font-size:20px}form{gap:8px}.primary{font-size:14px;gap:4px;padding:0 12px}#range{font-size:12px;margin-top:7px}.mainTicket strong{font-size:7vw}.mainTicket b,.mainTicket span,.stub span{font-size:11px}.stub b{font-size:15px}.ticket{--per:73%}.summary{gap:5px}.summary>div{padding:9px 6px}.summary b{font-size:13px}.summary span{font-size:11px}#body{padding:16px}dialog>.heading{padding:12px 16px}td{font-size:12px}summary{font-size:13px}.item{font-size:14px}.eyebrow{letter-spacing:2.6px}.eyebrow:after,.eyebrow:before{width:27px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.stage{background:radial-gradient(ellipse at 50% 47%,#e01c31 0%,#bd092b 41%,#880525 72%,#46081e)}#quick{background:#680522a8}
+@media(max-width:360px){#date{font-size:11px;gap:4px}.heading h2{font-size:16px}#number{letter-spacing:.09em}.mainTicket b,.mainTicket span,.stub span{font-size:10px}.mainTicket{padding-left:3%}.stub b{font-size:14px}.heading .link{font-size:12px}.center{padding:18px 0 13px}.eyebrow{margin-top:15px}}
+.summary.wide{grid-template-columns:1fr;gap:5px}.summary.wide>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px}.summary.wide b{white-space:nowrap}
+@media(max-width:390px){.summary.wide>div{padding:8px}.summary.wide b{font-size:12px}}
+</style></head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="43" height="42" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-23 24 24)"><path d="M7 8h34q4 0 4 4v7a5 5 0 0 0 0 10v7q0 4-4 4H7q-4 0-4-4v-7a5 5 0 0 0 0-10v-7q0-4 4-4" fill="#d62339"/><path d="m20 14 3.3 6.5 7.2 1-5.3 5 1.3 7.1-6.5-3.4-6.5 3.4 1.3-7.1-5.3-5 7.2-1Z" fill="white"/><path d="M35 9v30" stroke="#ffbfc5" stroke-width="2" stroke-dasharray="3 3"/></g></svg>Piyango<span>Lab</span></div>
+<nav><button class="selected" id="home"><i data-i="play"></i>Çekiliş</button><button id="prizes"><i data-i="cup"></i>İkramiyeler</button><button id="stats"><i data-i="chart"></i>Analiz</button><button id="history"><i data-i="clock"></i>Geçmiş</button></nav>
+<div class="controls"><button id="sound" title="Sesi aç" aria-label="Sesi aç"></button><button id="help" title="Nasıl çalışır?" aria-label="Nasıl çalışır?"><i data-i="info"></i></button></div>
+</div></header>
+<main class="wrap">
+<section class="stage" id="stage">
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
+<div class="center">
+<button id="date"><i data-i="calendar"></i><span id="when"></span><i data-i="down"></i></button>
+<div class="eyebrow">BÜYÜK İKRAMİYE</div>
+<h1 id="amount"></h1>
+<div id="balls" aria-live="off"></div>
+<div class="actions"><button id="start" class="gold"></button><button id="quick" aria-label="Hızlı çekiliş" title="Hızlı çekiliş"><i data-i="fast"></i></button></div>
+<div id="status" role="status"></div>
+</div></section>
+<section id="result" hidden></section>
+<div class="grid">
+<section class="panel">
+<div class="heading"><h2><i data-i="ticket"></i>Bilet oluştur</h2><button class="link" id="bulk"><i data-i="layers"></i>Toplu ekle</button></div>
+<div id="types" role="group" aria-label="Bilet türü"></div>
+<div class="row label"><label for="number">Bilet numarası</label><button id="shuffle" class="link"><i data-i="shuffle"></i>Rastgele</button></div>
+<form id="form" novalidate>
+<input id="number" type="text" inputmode="numeric" autocomplete="off" aria-describedby="range">
+<button id="add" class="primary"><i data-i="plus"></i>Bilet ekle</button>
+</form>
+<div id="range" class="note"></div>
+</section>
+<section class="panel wallet">
+<div class="heading"><h2><i data-i="wallet"></i>Biletlerim <small id="count"></small></h2><button id="clear" class="muted link"><i data-i="trash"></i>Temizle</button></div>
+<div id="tickets"></div>
+<div class="row bill"><span>Toplam bilet bedeli</span><strong id="total"></strong></div>
+</section></div>
+<div id="replayBar" hidden><div><b>Arşivde dene</b><div class="note" id="archiveInfo"></div></div><button id="replay" class="secondary">Sonuçla karşılaştır</button></div>
+<footer><span>Milli Piyango simülasyonu · 2026</span><span>Bağımsız simülasyon. Gerçek para veya bilet kullanılmaz.</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="title"><div class="heading"><h2 id="title"></h2><button id="close" aria-label="Kapat"><i data-i="x"></i></button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>// Published numbers, in descending prize order. Leading zeros are significant.
+const archive=["3031385|6531722 0609978|0897182 2565697 3175934 5101579 4553504 5529466 7986128 3917333 4030610 2713903|7925052 2852997 1692382 1625835 3202344 4587966 8123005 6343371 8191378 3125504 3099447 0962825 3391903 7679013 0970717 7173947 3489433 9302150 0021412 0011091|4457922 2725535 2196618 8511041 9976086 5445312 2582860 9306404 5586830 2047090 5212440 4335796 5604841 9043433 9507558 4001198 0991786 7718960 2219938 8097447 8861321 3175322 1523952 4079278 3992619 9794617 0039163 2144414 8718424 0784517|2646298 2191894 1141898 2065679 3589695 7096210 7607119 3432280 8494816 4234236 7373769 7788252 1713466 5711216 8966511 1692581 3779310 3703982 7281748 4342321 7879903 4935347 0205778 6630953 2719672 9231865 4153879 4119228 9986665 1028983 9724640 6206456 2205977 0412867 4941872 0804139 1071735 9600715 1486822 9278752 3255784 2083571 1866108 9268199 9740637 9879929 7301246 1708765 6865268 5400714 2252236 8553211 3982667 1605255 2977878 3741335 3879977 2367072 1480170 3101398 1280091 9449083 8614549 3848358 0744181 9734512 8071972 1011558 6466972 4485453 3684035 7781573 0962914 2630145 3804603 0266630 5480232 3628898 2496774 0162847|6962114 4689328 7342906 4416568 5833520 1140508 9871050 6504730 3232578 5766626 3682693 8934842 3501110 6067636 3755991 6018481 2691815 6224443 3649857 4933271 4212741 8087242 2738719 7012670 3869940 2171611 9377701 9467694 9345751 8616011 1272929 5997623 3227264 1596956 6057672 7404419 5346083 0917649 1267315 8248334 3594869 2106083 3610259 7497078 5518110 8533485 4907242 9971604 8202185 5167797 5612327 0637285 1176538 6877766 9802925 8193456 1763679 8840928 8405392 8273464 7727902 4049252 1289522 0376326 0905108 8837273 0661640 0416447 7782687 1556087 2026740 3934750 6003640 2041050 5978940 5898175 2007251 1536112 9100935 5481115 8318757 8759330 8017797 8908238 2203309 0794742 5868816 9423567 3611578 3228544 6557856 7697322 3950250 0551679 9759590 0781786 9776235 6509161 5219759 6637332|4343577 7620853 4357602 9364501 8282108 0466471 9012975 4621902 3827075 1978019 6576892 8552581 4100352 9308048 5666750 0241331 3827673 7969409 1672837 4981579 5141512 8785347 3179737 9548663 3881161 0125623 8663248 6749006 1074545 0065932 0886496 2244359 5504570 3181807 1631171 9240579 9912539 1593258 9286014 7655076 8439256 8708738 2861773 2570166 7068470 6432918 3724521 9047658 7775081 0890414 3913136 5185026 0975319 6579914 7721223 6352977 2565641 8107285 2557351 6968732 8514671 4331758 6091256 6737651 4807858 7019242 7742278 7375160 3288062 0876967 0762354 7691675 1801780 5269782 8758808 2124092 5216126 4227031 2944834 9757270 5404383 5043091 0909840 9437247 7643502 5541660 9202727 2310957 9320586 6952176 9034875 3293112 1095808 6938626 4512656 7615761 1417038 9878151 6068984 4571113 0812603 8752552 2096139 7727853 9429728 3907734 1221000 8490485 0013525 9014688 9984400 9886010 4948184 2706557 4257484 7233062 9990185 7928623 4999637 4346644 4002064 0913248 6499274 7197390 6145147 3941947 6769448 9064242 2207331 4975978 8351702 1615544 9122918 5781379 1698677 6513361 6468649 7207651 5216859 3999675 6653551 5853822 4989206 9845798 2540464 7752062 1463299 5396190 5762603 6395580 0832010 7948413 5949345 8212301 3753688 3448901 7197020 1022395 2290659 5623673 9711584 4683082 6554650 2674808 3775744 5409552 0170946 1561801 7703712 3059245|559330 753256 052138 798783 389152 504171 439379 257503 049294 369389 818688 843269 171434 642870 914685 208966 213433 762996 805458 320444 107048 401284 410437 290977 734600 979076 016319 134396 660931 161439 393768 419187 803583 041341 711632 737153 297502 967761 754576 161402 058901 487964 901170 483105 850589 245091 396058 870655 803308 960784 984180 809887 344243 238771 470169 220697 821549 812629 806993 362468 580386 087342 719778 567416 188464 464205 303314 590881 043938 943874 898914 249001 742005 963437 756245 406063 572636 416006 391596 400180|49789 56207 40006 46534 60967 14884 59296 30564 78616 61963 98768 38527 17520 13661 59696 00623 42155 61691 52869 67011 57189 40925 07528 58474 01104 18465 64858 31326 79715 37905 50486 71341 05348 07830 02313 19981 16307 27549 97164 17339 82884 96786 83528 23114 50431 56792 45600 98301 13480 82222 94455 64039 82776 84888 56976 58950 08485 84020 71631 77467|7424 1007 3286 3199 9037 3035 3300 4085 4618 3011 7420 5066 3396 4593 8653 5338 3949 4848 3774 1881 7819 1438 1601 7834 2547 3369 0395 0953 1845 6751 9241 9753 2296 6477 1054 7960 1216 7219 3404 9553|537 386 501 176 419 703 580 913 359 890 375 774 102 430 592 395 267 506 682 023|91 12 11 07 48 45 36|2 8","841458|226346|719896 666386 740610 593144 955764|035157 098872 230643 235571 979498 023011 478002 788650 805931 450953 465430 789963 746311 502176 030409|940515 571849 948482 853128 125299 851377 899799 123766 338046 695999 341768 066528 374416 510790 552941 014391 020168 624295 296316 389807 795387 319386 137394 466191 291146|004616 904723 245271 402492 333213 643609 080995 896854 755250 906316 168074 358778 093108 835834 167019 454005 070320 112994 709118 780901 245135 007161 012638 676849 865650 151682 480227 001389 473803 571941 673802 495240 223463 159803 240234 617852 486462 137332 682116 814078 726432 308000 327191 745837 601240 721351 960971 891019 735819 656114|87540 75565 33519 83158 81098 37484 73804 83318 16146 24851 22790 69062 35851 06718 84307 95932 71615 43047 99159 83619 44803 96259 09629 78887 28547 31582 64354 54868 58505 13059 22227 53454 86710 75453 18274 69757 96584 38303 02288 42190 64825 22100 63439 67899 77998 56567 35371 42992 95153 32665 18155 26734|1104 3690 3746 5327 9569 0521 3037 8767 8394 2052 3171 4052 0183 1695 3197 9539 1377 5547 6892 8274|385 276 162 011 833 999 446 468 432 230 002 946 525 314 075|81 01 69 52 27 12 73 72 33|0 8","170285|127873|106864 948234 742589 908140 003486|361256 982130 132569 783764 064856 716436 060432 586139 321328 947607 024063 172149 918691 199517 626825|888357 402537 955225 839920 085371 844763 005946 064091 436920 335804 975807 874121 787318 313803 296106 714579 027896 660131 232729 652593 098429 971006 092507 720209 006007|871835 816240 344390 012587 980846 220092 437835 780938 313976 212058 936171 369833 392179 688370 479812 404035 280756 771981 660066 512385 112916 477506 987553 990120 898722 085172 489857 866478 627209 657882 160914 679417 398350 840097 312355 537897 560623 494047 412840 254054 399563 634099 564628 508725 987191 885908 377957 962877 561157 929377|28861 93143 91908 65321 77970 28071 63728 71368 90072 33367 40126 39809 76085 48001 07085 01749 70985 28004 17013 90223 12317 24182 80328 38331 79695 33063 81408 36505 17693 25013 13625 03594 01392 10839 86205 91262 10620 27246 06331 88179 50929 78958 86621 04095 27214 57709 41347 71486 99482 98730 65190 83528|1258 0400 0726 5833 6424 0392 8279 3568 2053 0794 0310 3671 0815 7246 5319 7153 6544 5931 4587 2584|998 603 123 933 356 737 770 293 926 195 386 972 178 883 729|71 62 79 15 37 60 01 10 29|4 6","592980|044182|519329 310919|405316 314244 331944 547111 251591 237233 038986 538937 016388 374212|559237 422506 134146 025006 014002 359913 575909 155354 151324 085825|405130 096668 174141 509190 334737 364285 587216 203424 231133 055883|06161 66354 45768 66503 27103 36539 10805 66116 27354 22843|9889 3245 3783 6177 4045 9850 5361 5064 1197 2413 8360 4901|861 323 979 213 800 055 496 295 119|94 76 88 35 23 68 71|2 7","556589|411804|038463 440503|228550 058871 207720 586945 458656 128274 377276 561466 159334 367885|273368 088397 544892 311579 537005 559918 361775 326372 254840 252021|182106 482905 378887 237734 505433 398392 371903 259075 465064 550981|76722 64046 96845 62766 07522 66889 65512 83280 43673 42539|0114 1942 8432 0918 6459 6742 3618 0676 4713 8274 2524 4249|747 995 440 542 527 290 471 865 036|06 47 89 33 36 64 55|4 7","465805|238267|557686 063304|117682 357640 209679 432684 521301 373137 485882 545668 232856 135741|267649 091161 089977 120485 455742 221543 223831 088570 486212 443289|595064 249473 572384 423675 006471 548666 410821 544845 535062 325258|77613 58740 90332 38705 10265 28361 28610 06228 71491 13935|6440 5378 9258 5798 7951 3689 1770 7113 5116 1099 8222 1686|166 851 993 907 065 152 425 319 105|09 80 84 47 41 45 62|1 6","354780|318823|321795 423990|139340 131215 477394 179220 497991 085657 490582 298525 396784 285524|128614 419492 233237 350788 078170 455203 397989 274266 434651 589879|354359 213501 415248 533641 439307 378886 447541 495121 556490 597919|51363 33323 29308 04201 44788 58583 70752 72395 25507 67120|2825 6599 2343 6426 6393 1757 1050 6077 0966 2532 7437 8622|881 846 061 023 773 891 519 067 610|83 94 01 97 66 18 78|4 7","381761|006110|119455 296396|141878 342791 072119 083501 059210 569235 498169 455369 387947 019785|397651 507032 012266 105341 482904 268966 224960 293841 488205 525829|551659 159832 241852 118314 073722 583607 289707 309026 553264 255813|98013 71909 89672 17240 64725 79987 57583 92847 25160 68218|2969 8622 8286 4226 6831 7514 7432 9488 0484 0531 1119 6119|793 820 114 532 682 482 625 701 707|09 45 67 62 26 17 07|2 5","1870896|1453043|0063895 0880191 0000348 0522610 0552019|0086901 0977303 1872548 1759239 0359259 1067894 0567371 0434092 0913448 1911497 1523115|0738417 0611198 0541393 0771833 1946260 0742788 0890640 1426402 0667915 1332559 1746992 1707269 1407716 0284694 0438168 0315371 1426100 1692220 0630382 1901707|486845 200145 666947 475164 715041 039115 579417 175752 836869 028772 646425 897363 005020 097534 219863 131845 556389 484906 735398 779518 197148 269452 255534 701536 406509 028806 796928 246286 460968 839463 463878 161959 657502 424850 871368 621463 666658 974808 638587 342044 525030 300483 129355 443407 060226 960228 657966 274934 187111 819646|05679 73398 26399 47265 56368 05578 99220 92244 15128 24426 68828 28178 47859 60542 34117 90669 21869 33833 86409 30029 96037 94662 61987 69753 73150 10845 33311 04023 12448 25643 71328 62088 90818 08973 85091 81662 70964 71274 03755 38972 60271 26718 92461 16111 60056 84141 63190 37971 66341 69207|1666 6886 5223 8574 0764 6078 7377 0678 1914 0996 9597 8398 3677 1456 1009 6974 9638 3661 2131 9142 2608 5668 3420 8258 1385 2375 6334 7528 9333 7956|290 177 152 291 823 054 531 526 325 328|74 59 35 03 81 91 32|3 5","0636162|1598849|1081086 0656315 0028614 1698393 1342409|0361784 1219999 0600418 0859993 0594416 1500349 1943947 0942553 1020182 1287556 1466557|1225111 1190881 0708776 1337137 0381403 1489022 0454632 0249205 1256729 1294430 0282685 0489199 0427907 0101881 0541024 0871351 1454296 1679344 0412269 1525638|290282 433268 973112 478020 181216 628509 043077 653984 014165 936100 762067 175817 101396 580577 363827 851870 712714 233971 810959 055715 271824 674599 728489 817564 099422 694491 949779 744080 214432 663939 499743 918229 487965 663486 954513 580462 405123 365552 536170 050680 217437 136406 929334 660385 130562 925777 720257 039290 044895 353776|13641 97234 76570 73601 31446 83107 02277 06700 75136 23517 61266 55872 62299 93133 60616 90449 01701 91306 97799 01254 00575 59420 62517 43667 89855 21260 10058 33556 22494 28652 78122 53798 49518 89661 01410 85051 89915 69212 83434 96024 07315 88514 67448 25585 29747 17984 93103 77397 86667 80786|4749 6250 6220 4508 8758 5675 1342 7703 4763 6854 1022 3693 7679 5166 0265 3322 1137 6503 3163 3028 7779 9466 2808 2040 6375 7927 9010 8154 1265 6080|858 219 270 750 072 625 515 511 193 827|89 58 00 24 78 70 38|0 8","004255|417922|128771 588468|388697 480762 187973 557016 171806 401560 329655 359441 098791 275854|168990 018170 312756 088336 160174 400298 242968 474557 271164 404809|300839 013104 362594 032196 192547 582581 240867 514819 044307 335591|80319 31453 12261 29160 93493 84054 83575 84015 28486 94731|2963 2582 8290 7316 7988 4975 9319 9091 9312 3961 6037 0179|031 616 045 649 315 193 412 254 027|34 63 19 36 90 09 92|2 5","064400|336073|039090 399886|546531 381314 260644 490128 442546 584448 369466 417017 390433 401371|259397 506434 446683 026297 355371 166270 302997 409932 542930 436523|579545 571546 337169 467788 095794 161390 522496 047011 484750 510624|90132 18373 95103 32017 45349 91778 01042 20528 43652 93972|3893 5203 4326 0902 7205 9023 9266 1966 3707 3706 9074 1293|991 404 947 960 036 226 914 259 433|46 81 98 99 82 14 63|0 6","138614|413051|430020 043936|349865 467043 107822 395067 480256 488599 509864 556831 399536 175380|172188 141881 235855 434445 473162 563811 418096 106258 121172 135931|091239 338843 108066 350447 217195 299630 151027 207066 361651 115257|39701 60980 32220 56273 60063 88853 35601 58554 39436 84018|7636 0139 8305 0965 3812 2608 2340 3691 7999 3092 0959 9338|779 003 986 247 383 295 122 430 410|63 67 03 26 36 28 20|2 6","196054|246940|244268 377109|528918 174587 534707 094182 462390 474400 051733 394125 073745 314408|045647 034359 125921 455963 508293 074688 501931 364221 158096 471919|050610 528924 337512 357731 443322 217987 202891 550137 010705 532133|95918 24564 96084 29489 77224 53795 28227 55370 56773 45514|4736 3438 4517 4481 0931 5255 4333 9605 1598 6400 3996 3663|440 482 988 803 212 065 338 211 351|64 03 09 56 46 67 28|2 7","004677|312736|416186 058242|249892 595629 335324 569671 137265 572216 324507 532198 475258 314566|262267 227325 037450 340401 467480 108116 598281 545609 494485 581390|054387 356917 028894 143217 240899 156403 273162 598524 260155 135402|28916 42083 71214 75270 77636 97992 33355 33349 23436 42954|6281 4374 6902 0174 0447 1709 2810 2139 4726 9677 6344 3431|283 891 741 805 233 153 744 380 205|69 22 56 39 65 03 01|1 7","522512|174212|317104 480426|272707 314077 590979 352496 455070 567391 023035 079549 334872 494776|472297 181530 048489 341830 126601 537974 246681 209772 156396 477473|150497 463747 312043 219615 271017 380776 373794 549228 167428 513124|69205 50116 70771 38314 99587 32294 26823 38804 14906 42183|0606 4554 6620 5257 9898 8312 2353 8678 3584 0714 2990 1415|644 861 275 335 686 910 860 443 363|23 56 31 94 01 92 89|2 5","0712297|1969195|1248251 0208862 1837503 0828924 1791221|1995759 1349000 0386332 1783958 0433968 0355390 0318157 0565016 0214499 1923706 0929346|0637579 0035841 0178161 0648658 0578143 1992435 1323514 0135657 0310283 1848333 1578657 0208876 0109149 1739909 0280175 1052702 0111638 1279238 0450632 0699491|613389 283580 582347 503577 273906 751532 804279 889720 514631 328176 643310 550974 713787 163655 721269 156611 395798 125862 036406 730452 542790 776947 333759 204487 617675 584194 740364 720686 481441 670135 086529 743251 595142 900203 521244 172869 813241 402446 253944 715409 909519 362964 124180 153438 940570 842040 614532 435957 757212 738689|83499 04730 87439 87767 66175 49094 58551 54145 08378 61375 12796 96004 05546 84615 51753 10835 46761 80485 04387 59037 48211 31767 28810 08199 05167 36425 17761 26694 69500 86416 43734 39105 79067 04312 65422 82435 75775 44447 77429 29126 34540 86954 00190 60617 14876 02988 69032 43532 76338 77418|4263 5851 1989 0371 0213 3437 9343 0924 3100 6892 5559 8655 0305 7680 8233 6745 8903 7382 5524 2368 4215 9369 6280 3670 4658 6401 2619 8676 9777 2256|381 032 133 770 565 603 356 667 034 476|15 81 78 56 91 20 99|3 8","046112|201735|328615 346229|485161 599134 298211 235859 180081 209852 348405 025626 507437 042800|303452 499148 152109 340992 425610 343593 283653 407605 208503 148612|430108 173604 090008 071580 294810 558974 087354 187471 061381 128702|47821 24834 63543 24245 30581 33605 42509 69503 78198 96055|2137 8782 6135 9403 4142 8500 6323 2997 8778 3868 9182 1140|249 612 832 888 038 048 499 238 918|14 32 10 18 58 68 80|0 7","103242|562013|210641 007364|451033 574283 076999 174058 289722 196652 574530 254317 226542 498385|078315 079882 079363 338888 289110 434749 084836 475439 335216 139506|445664 088081 221764 141635 164586 589639 500328 448901 519248 316546|98856 04926 45572 85003 79313 52463 99320 25262 88756 80653|0382 4196 6669 4177 0786 5141 1724 7729 0971 0057 8739 2302|950 551 006 542 740 665 345 453 488|15 09 94 07 68 28 70|2 5","399299|135348|520517 586536|567969 525706 369518 135306 032874 550437 582142 337732 048579 367107|065610 008060 406654 041222 265016 047667 462603 189394 047044 569306|317268 270909 191623 465908 443553 077333 204937 367786 285313 591022|70094 30056 82409 56516 64261 59683 37695 58003 73338 21240|6423 9646 9684 9687 4894 7025 9984 2398 6590 4706 0495 2941|950 327 624 519 248 994 935 688 629|44 12 41 10 56 74 13|0 5","0281286|1533937|0596837 0624747 1823149 0984602 0350191|1889486 0874256 1792577 0893460 0091190 1337814 1439395 1283754 1839307 1815880 0736185|0247156 0955765 1474134 0801380 0580982 0351169 0273026 1671137 0112908 0492855 0730582 0215422 1753767 1361061 1460845 1074146 1700602 0941118 1906324 0236366|082501 932938 795319 618647 601067 806047 730117 219197 681756 774071 987789 638442 077029 039063 453718 129009 406355 267923 511780 061328 078307 614895 671308 939989 946528 017480 250317 590506 359734 048644 376877 399444 462832 425905 609340 810647 612743 080247 580861 812125 260101 826054 868708 734179 010786 943116 918182 329482 032082 823432|53007 45429 86580 03869 76311 40987 59255 26924 89584 17885 00889 22354 38470 25767 05538 63461 86964 44692 07983 44451 73790 38518 02718 97139 86590 42431 41410 17585 98202 49666 58653 38422 24951 79724 85432 20528 38144 40433 43061 84241 88624 93705 95363 35832 92982 37598 37399 98928 94611 31120|5774 1086 8215 5499 6285 8791 5243 5520 6792 4398 5008 4817 3218 2561 6206 6550 1274 0985 7362 1018 4254 1657 4424 8459 3845 7459 5935 9372 0942 5988|870 342 343 731 620 876 297 673 457 152|10 20 02 44 18 51 73|1 6","532554|087581|165326 133764|449835 517693 282271 517061 348396 097063 244747 554687 396723 219188|499017 156107 050361 105414 169899 212585 511190 329390 339104 402159|001422 111914 110587 545284 063632 340716 485408 165497 198754 537746|17163 80868 78386 13324 17270 97914 28743 14196 51794 32134|9745 3964 5868 0675 6940 2774 2803 9016 8885 2374 2048 2407|474 396 322 617 436 687 605 087 997|19 93 12 64 71 91 02|1 5"];
+const dates=['2025-12-31',...('01-19 01-29 02-09 02-28 03-09 03-29 04-09 04-23 05-19 05-29 06-09 06-29 07-09 07-29 08-09 08-30 09-09 09-29 10-09 10-29 11-09 12-31').split(' ').map(x=>'2026-'+x)];
+const types={4:'Çeyrek',2:'Yarım',1:'Tam'};
+const fmt=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
+const num=n=>fmt.format(n), money=n=>num(n)+' ₺';
+const padded=(n,k)=>String(n).padStart(k,'0');
+const sum=(a,fn)=>a.reduce((s,x)=>s+fn(x),0);
+function plan(i){
+ const holiday=[8,9,16,20].includes(i), year=i===22||i===0, jan=i===1||i===2;
+ const size=year?10000000:holiday?2000000:jan?1000000:600000;
+ const len=String(size-1).length;
+ const amounts=year?(i===22?[1e9,1e8,1e7,25e5,15e5,150000,75000,40000,15000,10000,6000,3000,2000,1000]:
+ [8e8,8e7,8e6,2e6,12e5,120000,60000,30000,12000,8000,5000,2400,1600,800]):
+ holiday?[15e7,15e6,1250000,224000,72000,36000,20000,6000,2400,1200,600]:
+ [i===7?1e8:4e7,4e6,400000,140000,32000,16000,6400,2400,1600,800,400];
+ const counts=year?[1,2,10,20,30,80,100,170,80,60,40,20,7,2]:
+ holiday?[1,1,5,11,20,50,50,30,10,7,2]:jan?[1,1,5,15,25,50,52,20,15,9,2]:[1,1,2,10,10,10,10,12,9,7,2];
+ const tiers=amounts.map((value,j)=>{
+   const digits=Math.min(len,counts.length-j), limit=digits===len?size:10**digits;
+   return {digits,limit,count:counts[j],value,qty:counts[j]*size/limit,
+    title:!j?'Büyük ikramiye':digits===len?'Tam eşleşme':digits===1?'Amorti':'Son '+digits+' hane'};
+ });
+ const near=9*(len-1)+size/10**(len-1)-1;
+ tiers.push({digits:len,count:near,qty:near,value:amounts[0]/1000,title:'Teselli'});
+ const date=new Date(dates[i]+'T12:00:00Z').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ const name=year?'Yılbaşı Özel Çekilişi':holiday?'Özel Çekiliş':'Milli Piyango';
+ return {i,size,len,tiers,price:amounts.at(-1),jackpot:amounts[0],date,name,year,no:i+121,total:sum(tiers,t=>t.qty*t.value)};
+}
+// Rejection sampling avoids modulo bias, including for ten million numbers.
+const pool=new Uint32Array(4096);
+let cursor=pool.length;
+function randomInt(n){
+ let r;
+ do{if(cursor===pool.length){crypto.getRandomValues(pool);cursor=0}r=pool[cursor++]}
+ while(r>=4294967296-4294967296%n);
+ return r%n;
+}
+function neighbors(p,win){
+ const values=[];
+ for(let j=0;j<p.len;j++)for(let k=0;k<10;k++){
+   const v=win.slice(0,j)+k+win.slice(j+1);
+   if(v!==win&&+v<p.size)values.push(v);
+ }
+ return values.sort();
+}
+function draw(p,replay=false){
+ const data=replay?archive[p.i].split('|').map(s=>s.split(' ')):p.tiers.slice(0,-1).map(t=>{
+  const set=new Set();
+  while(set.size<t.count)set.add(padded(randomInt(t.limit),t.digits));
+  return Array.from(set);
+ });
+ data.push(neighbors(p,data[0][0])); return data;
+}
+function evaluate(p,tickets,data){
+ const sets=data.map(ns=>new Set(ns));
+ return tickets.map(t=>{
+  let prize=0,which=-1,matches=[];
+  p.tiers.forEach((tier,i)=>{
+   if(!sets[i].has(t.n.slice(-tier.digits)))return;
+   matches.push(i);
+   const value=tier.value/(i===0&&p.year?t.sold:t.d);
+   if(value>prize){prize=value;which=i}
+  });
+  return {...t,prize,which,matches};
+ });
+}
+// Layered Bosphorus skyline and a seeded pyrotechnic backdrop.
+function backdrop(){
+ const canvas=$('sky'),w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);
+ canvas.width=w*d;canvas.height=h*d;
+ const c=canvas.getContext('2d');c.scale(d,d);
+ let seed=571;const rnd=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+ function dot(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ function line(x,y,X,Y,color,width=1){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+ const compact=w<690;
+ for(let j=0;j<Math.round(w*.6);j++){
+  const x=rnd()*w,y=rnd()*h*.9,r=rnd()**4*1.9+.18;
+  c.globalAlpha=(.1+rnd()*.85)*(Math.abs(x/w-.5)<.255?.22:1);
+  dot(x,y,r,'#ffda81');
+  if(r>1.6){line(x-4,y,x+4,y,'#ffe9b0',.7);line(x,y-5,x,y+5,'white',.6)}
+ }
+ function burst(x,y,r,b){
+  c.save();c.translate(x,y);c.globalCompositeOperation='lighter';
+  for(let j=0;j<94;j++){
+   const a=j*2.39996,dist=r*(.33+.67*rnd()),dx=Math.cos(a)*dist,dy=Math.sin(a)*dist;
+   const glow=rnd()>.65?'#ffe297':'#f68135',alpha=(.24+rnd()*.76)*b;
+   for(let k=0;k<22;k++){
+    const t=k/22,u=t+.044;
+    c.globalAlpha=alpha*(k>16?rnd():.5+.5*rnd())*(.1+t*.85);
+    line(dx*t,dy*t+r*t*t*.16,dx*u,dy*u+r*u*u*.16,glow,k<13?.8:1.3);
+   }
+   c.globalAlpha=alpha;dot(dx,dy+r*.16,rnd()*1.55,'#ffd983');
+  }
+  c.restore();
+ }
+ burst(w*.117,h*(compact?.195:.30),w*.113,compact?.49:.98);
+ burst(w*.855,h*(compact?.18:.27),w*.097,compact?.48:.92);
+ burst(w*.974,h*.48,w*.061,.7);if(!compact)burst(w*.266,h*.135,w*.043,.61);
+ c.globalAlpha=1;
+ const water=h-22,s=Math.min(1.14,w/990);
+ c.save();c.translate(0,water);c.scale(s,s);
+ const W=w/s;
+ for(let j=0;j<2;j++){
+  for(let x=0;x<W;){
+   const ht=(j?9:21)+rnd()*18+Math.sin(x*.026)*6+Math.cos(x*.04)*5,b=5+rnd()*10;
+   c.fillStyle=j?'#560824':'#8e0c2c';c.fillRect(x,-ht,b,ht);
+   for(let n=0;n<5;n++){c.globalAlpha=rnd()*.85;dot(x+rnd()*b,-rnd()*ht,1,'#ffc160')}
+   x+=b*.95;c.globalAlpha=1;
+  }
+ }
+ const ink='#430923',gold='#f9a64a';
+ for(const offset of [0,W-376]){
+  const left=offset+50,right=offset+304;
+  for(let x of [left,right]){line(x,-16,x,-91,ink,5);line(x,-88,x,-19,'#fba047',1);dot(x,-91,2,'#ffaf5f')}
+  line(left-64,-40,right+66,-40,ink,5);
+  for(let x=left-64;x<right+66;x+=4){
+   const t=(x-left)/(right-left),y=t<0?-86-t*162:t>1?-86+(t-1)*162:-86+t*(1-t)*154;
+   line(x,y,x,-41,'#ec7750',.55);dot(x,y,1,'#ffcd79');dot(x,-41,1,'#ffd283')
+  }
+ }
+ function shape(path){const z=new Path2D(path);c.fillStyle=ink;c.fill(z);c.strokeStyle='#f79a4c';c.lineWidth=.7;c.stroke(z)}
+ c.save();c.translate(104,0);
+ shape('M-62 0V-23H-52V-39L-28-54H-14V-82H-19V-89H-15V-103Q-17-119 0-127Q17-119 15-103V-89H19V-82H14V-44H23L42-33V-23H58V0Z');
+ shape('M-18-103H18L0-113Z M-28-54L-57-39H-14V-54Z M14-44H25L47-33H14Z');
+ line(0,-127,0,-162,gold,1.3);shape('M0-160 Q-9-166-24-159V-145Q-12-151 0-145Z');
+ for(let y of [-95,-75,-61,-46,-30,-15])for(let x=-9;x<=9;x+=8){c.fillStyle=gold;c.fillRect(x,y,3,6)}
+ for(let x=-49;x<46;x+=8)dot(x,-12,1.8,gold);c.restore();
+ c.save();c.translate(W-101,0);
+ shape('M-22 0V-77L-28-84V-95H-23V-106L-29-110L0-178L29-110L23-106V-95H28V-84L22-77V0Z');
+ line(-29,-110,29,-110,gold);line(-28,-92,28,-92,gold,2);line(-28,-85,28,-85,gold);
+ for(let y of [-104,-74,-54,-34,-14])for(let x=-17;x<21;x+=8){c.fillStyle=gold;c.fillRect(x,y,y===-104?3:2,6)}
+ c.restore();
+ c.restore();
+ c.fillStyle='#42091f';c.fillRect(0,water,w,26);
+ for(let i=0;i<w*2;i++){const x=rnd()*w,y=water+rnd()**1.8*26;c.globalAlpha=rnd()*.58;line(x,y,x+rnd()*10,y,i%6?'#be2441':'#ffbc60',.8)}
+ c.globalAlpha=1;let g=c.createLinearGradient(0,0,w,0);
+ for(let [x,a] of [[0,0],[.18,.05],[.36,.88],[.5,1],[.64,.88],[.82,.05],[1,0]])g.addColorStop(x,'rgba(114,4,29,'+a+')');
+ c.globalCompositeOperation='destination-out'; c.fillStyle=g;c.fillRect(0,water-100*s,w,160);
+}
+function confetti(){
+ if(reduced())return;
+ const el=$('fx'),c=el.getContext('2d'),w=el.width=el.clientWidth,h=el.height=el.clientHeight;
+ const bits=Array.from({length:105},(_,i)=>[i%2?w:0,h,(i%2?-1:1)*w*(.05+Math.random()*.7),-h*(1.7+Math.random()*1.75),Math.random()*10]);
+ const start=performance.now();
+ function frame(now){
+  const t=(now-start)/1000;c.clearRect(0,0,w,h);
+  if(t>2.2)return;
+  for(let [x,y,u,v,k] of bits){c.save();c.translate(x+u*t,y+v*t+h*1.75*t*t);c.rotate(k+t*k);c.fillStyle=['#fff8b2','#ebbb55','#ff9666'][Math.floor(k)%3];c.fillRect(0,0,4,9*Math.cos(t*k));c.restore()}
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+'use strict';
+const $=id=>document.getElementById(id), reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const paths={
+play:'M7 4l13 8-13 8z',fast:'M3 5l9 7-9 7z M12 5l9 7-9 7z',
+cup:'M6 3h12v6a6 6 0 0 1-12 0z M6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5m-5 3v6m-5 0h10',
+chart:'M4 19v-6m7 6V5m7 14V9',clock:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2',
+info:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0M12 11v5m0-9v.4',
+calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 14h1m5 0h1m-7 3h1',
+down:'M6 9l6 6 6-6',ticket:'M4 5h16q2 0 2 2v3a2 2 0 0 0 0 4v3q0 2-2 2H4q-2 0-2-2v-3a2 2 0 0 0 0-4V7q0-2 2-2M15 6v2m0 3v2m0 3v2',
+wallet:'M20 8V6q0-2-2-2H5a2 2 0 0 0 0 4h15q1 0 1 2v9q0 2-2 2H5q-2 0-2-2V6m18 6h-4a2.5 2.5 0 0 0 0 5h4',
+trash:'M3 6h18M9 6V3h6v3M5 6l1.5 15h11L19 6m-9 4v7m4-7v7',
+shuffle:'M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-7q1-2 3-2h3m-3-3 3 3-3 3',
+plus:'M4 12h16M12 4v16',x:'M5 5l14 14M5 19 19 5',layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+mute:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6',audio:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q6 7 0 14'
+};
+const icon=id=>'<svg viewBox="0 0 24 24" fill="'+(['play','fast'].includes(id)?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(id==='chart'?3:1.9)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[id]+'"/></svg>';
+document.querySelectorAll('[data-i]').forEach(n=>n.outerHTML=icon(n.dataset.i));
+const key='piyangolab.2026.v1';
+let state={i:22,d:4,wallets:{},logs:[],audio:false};
+try{const r=JSON.parse(localStorage.getItem(key));if(r&&dates[r.i]&&Array.isArray(r.logs)&&r.wallets&&!/[<>&\\]/.test(JSON.stringify(r)))state=r}catch{}
+let p=plan(state.i),tickets,run=null,toastTimer,ctx,safe=true;
+function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800)}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{if(safe)toast('Depolama dolu veya kapalı. Değişiklikler bu sekmede kalır.');safe=false}}
+function show(title,content){
+ $('title').textContent=title;$('body').innerHTML=content;
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').scrollTop=0;
+}
+function closeBox(){$('modal').close()}
+$('close').onclick=closeBox;
+$('modal').onclick=e=>{
+ if(e.target===$('modal')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeBox()}};
+function promptAction(question,desc,label,fn){
+ show(question,'<p>'+desc+'</p><button class="primary" id="ok">'+label+'</button><button class="secondary full" id="cancel">Vazgeç</button>');
+ $('ok').onclick=()=>{closeBox();fn()};$('cancel').onclick=closeBox
+}
+function soundUI(){
+ $('sound').innerHTML=icon(state.audio?'audio':'mute');$('sound').title=state.audio?'Sesi kapat':'Sesi aç';
+ $('sound').setAttribute('aria-label',$('sound').title);
+}
+function tap(final=false){
+ if(!state.audio)return;
+ try{
+ ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
+ const osc=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+ osc.frequency.setValueAtTime(final?980:650,t);osc.frequency.exponentialRampToValueAtTime(final?540:160,t+.075);
+ g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+(final?.35:.09));osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+.4);
+ }catch{state.audio=false;soundUI();toast('Bu cihazda ses kullanılamıyor.')}
+}
+$('sound').onclick=()=>{state.audio=!state.audio;soundUI();tap();save()};
+const cost=()=>sum(tickets,t=>p.price/t.d);
+const fresh=()=>{let n;do{n=padded(randomInt(p.size),p.len)}while(tickets.some(t=>t.n===n));return n};
+function shuffle(){$('number').value=fresh()}
+function drawTypes(){
+ $('types').innerHTML=[4,2,1].map(d=>'<button data-type="'+d+'" aria-pressed="'+(d===state.d)+'">'+types[d]+'<b>'+money(p.price/d)+'</b></button>').join('');
+}
+$('types').onclick=e=>{const b=e.target.closest('[data-type]');if(b){state.d=+b.dataset.type;drawTypes();save()}};
+const ticketArt='<svg class="art" viewBox="0 0 520 142" preserveAspectRatio="none" aria-hidden="true">'+
+ Array.from({length:35},(_,i)=>'<path d="M-5 '+(56+i*4)+' Q100 '+(180+i*1.5)+' 228 '+(92+i*2)+' T530 '+(60+i*3)+'" fill="none" stroke="#dc3347" stroke-width=".55" opacity=".24"/>').join('')+
+ '<g transform="translate(328 69)" fill="none" stroke="#d2203c" opacity=".23">'+Array.from({length:36},(_,i)=>'<ellipse rx="45" ry="76" transform="rotate('+i*5+')"/>').join('')+
+ '<circle r="37" stroke-width="3"/><path fill="#d2203c" d="M0-30 7-10 29-10 12 4 18 25 0 13-18 25-12 4-29-10-7-10Z"/></g></svg>';
+function ticket(t){
+ return '<div class="ticket">'+ticketArt+'<button class="mainTicket" data-edit="'+t.n+'" aria-label="'+t.n+' numaralı bileti düzenle"><b>'+types[t.d].toLocaleUpperCase('tr')+' BİLET · '+money(p.price/t.d)+'</b><strong>'+t.n+'</strong><span>'+p.date+(p.year&&t.sold!==t.d?' · '+t.sold+' satılan pay':' · Simülasyon')+'</span></button><button data-edit="'+t.n+'" class="stub" aria-label="Bilet ayrıntıları"><b>1/'+t.d+'</b><span>№ '+p.no+'</span><i class="barcode"></i></button><button aria-label="'+t.n+' numaralı bileti kaldır" class="remove" data-delete="'+t.n+'">'+icon('x')+'</button></div>';
+}
+function wallet(){
+ $('count').textContent=tickets.length;$('clear').disabled=!tickets.length||!!run;
+ $('tickets').innerHTML=tickets.length?tickets.map(ticket).join(''):'<div class="empty">Çekilişe katılmak için bilet ekle.</div>';
+ $('total').textContent=money(cost());save();
+}
+function idle(){
+ $('result').hidden=true;
+ $('balls').innerHTML='<div class="ball idle">?</div>'.repeat(p.len);
+ $('status').textContent=tickets.length?tickets.length+' bilet hazır  ·  '+money(cost()):'Henüz bilet yok';
+ $('start').innerHTML=icon('play')+'Çekilişi başlat';$('start').disabled=false
+}
+function change(i){
+ state.i=i;p=plan(i);const isNew=!state.wallets[i];tickets=state.wallets[i]??=[];
+ if(isNew){
+  tickets.push({n:fresh(),d:4,sold:4})
+ }
+ $('when').textContent=p.date+' · '+p.name;$('amount').textContent=money(p.jackpot);
+ $('number').maxLength=p.len;$('range').textContent=p.len+' hane · '+'0'.repeat(p.len)+' – '+(p.size-1);
+ $('replayBar').hidden=i===22;$('archiveInfo').textContent=p.date+' tarihinde çekilen numaralarla karşılaştır.';
+ drawTypes();wallet();idle();shuffle();$('tickets').scrollTop=0;
+}
+function datesBox(){
+ show('Çekiliş seç', '<p class="note">Tarihe göre biletlerin ayrı saklanır. Her tarihte bir örnek çeyrek bilet hazır gelir.</p>'+
+ dates.map((d,i)=>{const a=plan(i);return '<button data-date="'+i+'" class="item '+(state.i===i?'active':'')+'"><span>'+a.date+'<em>'+a.name+' · № '+a.no+'</em></span><span>'+(a.jackpot===1e9?'1 milyar':num(a.jackpot/1e6)+' milyon')+' ₺<em>'+(i===22?'Simülasyon':'Simülasyon + arşiv')+'</em></span></button>'}).reverse().join(''));
+ $('body').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{closeBox();if(state.i!==+b.dataset.date)change(+b.dataset.date)})
+}
+$('date').onclick=datesBox;
+$('shuffle').onclick=shuffle;
+$('number').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'');
+$('number').onfocus=e=>e.target.select();
+function valid(n,old){
+ if(!/^\d+$/.test(n)||n.length!==p.len||+n>=p.size)return 'Geçerli aralık: '+$('range').textContent;
+ if(n!==old&&tickets.some(t=>t.n===n))return 'Bu numara zaten biletlerinde var.';
+ return '';
+}
+const blocked=()=>{if(run){toast('Önce çekilişi tamamla.');return true}return false};
+function added(n){
+ if(blocked())return;
+ if(tickets.length+n>100){toast('Her çekiliş için en fazla 100 bilet eklenebilir.');return}
+ for(let i=0;i<n;i++)tickets.unshift({n:n===1?$('number').value:fresh(),d:state.d,sold:state.d});
+ wallet();idle();shuffle();$('tickets').scrollTop=0;toast(n+' bilet eklendi.')
+}
+$('form').onsubmit=e=>{e.preventDefault();const msg=valid($('number').value);if(msg)toast(msg);else added(1)};
+$('bulk').onclick=()=>{
+ if(blocked())return;
+ show('Toplu bilet ekle','<p>'+types[state.d]+' bilet · '+money(p.price/state.d)+' / adet</p><p class="note">Her bilet için farklı bir numara oluşturulur. Kalan kapasite: '+(100-tickets.length)+'</p><label for="qty">Bilet adedi</label><input type="number" inputmode="numeric" id="qty" min="1" max="'+(100-tickets.length)+'" value="'+Math.min(10,100-tickets.length)+'"><button id="generate" class="primary"></button>');
+ function update(){const n=+$('qty').value;$('generate').disabled=!(n>=1&&Number.isInteger(n)&&n<=100-tickets.length);$('generate').textContent=$('generate').disabled?'Geçerli adet gir':money(n*p.price/state.d)+' · Biletleri ekle'}
+ $('qty').oninput=update;update();
+ $('generate').onclick=()=>{const n=+$('qty').value;closeBox();if(n===1)shuffle();added(n)};
+};
+$('clear').onclick=()=>promptAction('Biletler temizlensin mi?',p.date+' için '+tickets.length+' bilet kaldırılacak. Geçmiş sonuçlar korunacak.','Biletleri temizle',()=>{tickets.length=0;wallet();idle()});
+$('tickets').onclick=e=>{
+ const b=e.target.closest('button');if(!b||blocked())return;
+ if(b.dataset.delete){tickets.splice(tickets.findIndex(t=>t.n===b.dataset.delete),1);wallet();idle();return}
+ const t=tickets.find(t=>t.n===b.dataset.edit);
+ show('Bileti düzenle','<div class="stack"><label>Bilet numarası<input id="edit" inputmode="numeric" maxlength="'+p.len+'" value="'+t.n+'"></label><div class="note">'+$('range').textContent+'</div><label>Bilet türü<select id="share">'+[4,2,1].map(d=>'<option value="'+d+'" '+(d===t.d?'selected':'')+'>'+types[d]+' · '+money(p.price/d)+'</option>').join('')+'</select></label><div id="split"></div><div id="error" role="alert" class="error"></div></div><button id="apply" class="primary">Kaydet</button>');
+ function split(sold){
+  const d=+$('share').value;
+  $('split').innerHTML=p.year&&d>1?'<label>Bu numaranın satıldığı varsayılan pay sayısı<select id="sold">'+Array.from({length:d},(_,j)=>'<option '+(sold===j+1?'selected':'')+'>'+(j+1)+'</option>').join('')+'</select></label><p id="example" class="hint"></p>':'';
+  if($('sold')){const calc=()=>$('example').textContent='Büyük ikramiye bu numaraya çıkarsa payın '+money(p.jackpot/+$('sold').value)+'. Diğer ödüller bilet oranına göre hesaplanır.';$('sold').onchange=calc;calc()}
+ }
+ split(t.sold);$('share').onchange=()=>split(+$('share').value);
+ $('apply').onclick=()=>{const n=$('edit').value,msg=valid(n,t.n);if(msg){$('error').textContent=msg;return}
+ Object.assign(t,{n,d:+$('share').value,sold:+($('sold')?.value||$('share').value)});closeBox();wallet();idle()}
+};
+function summary(rows){return '<div class="summary'+(rows.some(row=>String(row[1]).length>12)?' wide':'')+'">'+rows.map(([name,v,cls])=>'<div><span>'+name+'</span><b class="'+(cls||'')+'">'+v+'</b></div>').join('')+'</div>'}
+function statsBox(x){const diff=x.prize-x.cost;return summary([['Bilet bedeli',money(x.cost)],['Brüt ikramiye',money(x.prize)],['Fark',(diff>0?'+':'')+money(diff),diff<0?'loss':diff>0?'profit':'']])}
+function label(x){return x.replay?'Arşiv karşılaştırması':'Simülasyon sonucu'}
+function paintResult(x){
+ $('result').hidden=false;
+ $('result').innerHTML='<div class="heading"><h2>'+icon('cup')+label(x)+'</h2><button id="detail" class="link">Tüm sonuçlar</button></div><div class="note">'+x.wins+' / '+x.tickets.length+' bilete ikramiye çıktı. Amorti rakamları: '+x.data.at(-2).join(' ve ')+'.</div>'+statsBox(x)+'<div id="brief"></div>';
+ $('detail').onclick=()=>details(x);
+ $('brief').innerHTML=rowsFor(x).slice(0,3).join('')+(x.tickets.length>3?'<button id="more" class="link full">Tüm biletleri gör</button>':'');
+ if($('more'))$('more').onclick=()=>details(x)
+}
+function rowsFor(x){
+ const a=plan(x.i);
+ return evaluate(a,x.tickets,x.data).sort((l,r)=>r.prize-l.prize).map(t=>{
+  const why=t.which<0?'Eşleşme yok':a.tiers[t.which].title+(t.which===0&&a.year?' · '+t.sold+' pay':'');
+  return '<div class="item"><span>'+t.n+'<em>'+types[t.d]+'</em></span><span class="'+(t.prize?'profit':'')+'">'+money(t.prize)+'<em>'+why+'</em></span></div>'
+ })
+}
+function details(x){
+ const a=plan(x.i);
+ const table=x.data.map((arr,j)=>{
+  const t=a.tiers[j],hits=new Set(x.tickets.map(ti=>ti.n.slice(-t.digits)).filter(n=>arr.includes(n)));
+  return '<details '+(j===0||hits.size?'open':'')+'><summary><b>'+money(t.value)+'</b>'+t.title+' ('+arr.length+')</summary><div class="numbers">'+[...arr].sort().map(n=>'<span class="'+(hits.has(n)?'hit':'')+'">'+n+'</span>').join('')+'</div></details>'
+ }).join('');
+ show(label(x),'<p>'+a.date+' · № '+a.no+'</p>'+statsBox(x)+'<p class="note">Amorti: '+x.data.at(-2).join(' ve ')+'. '+(x.replay?'Arşivdeki numaralara uygulanan pay senaryosu. Gerçek bilet doğrulaması için resmî sonuçları kullan.':'Rastgele oluşturulan sonuçlar. Gerçek çekilişi tahmin etmez.')+'</p><h3>Biletler · '+x.tickets.length+'</h3>'+rowsFor(x).join('')+'<button id="export" class="secondary full">Bilet sonuçlarını indir (CSV)</button><h3>Çekilen numaralar</h3><p class="note">Tutarlar tam bilet içindir. Tüm eşleşmeler yeşil görünür. Sadece en yüksek tutar sayılır.</p>'+table+(x.replay?'<p class="note"><a href="https://www.lotobak.com.tr/sonuclar/milli-piyango/'+dates[x.i]+'/" target="_blank" rel="noopener">Arşiv kaynağı</a></p>':''));
+ $('export').onclick=()=>{
+  const lines=evaluate(a,x.tickets,x.data).map(t=>[dates[x.i],label(x),t.n,types[t.d],a.price/t.d,t.which<0?'Yok':a.tiers[t.which].title,t.prize.toFixed(2).replace('.',','),a.year?t.sold:''].join(';'));
+  const url=URL.createObjectURL(new Blob(['\uFEFFTarih;Mod;Numara;Tür;Bedel;Eşleşme;İkramiye;Satılan pay\r\n'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='PiyangoLab-'+dates[x.i]+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),15000)
+ }
+}
+function finish(){
+ if(!run)return;clearInterval(run.timer);
+ const x=run.x;run=null;
+ const results=evaluate(p,x.tickets,x.data);
+ x.prize=sum(results,t=>t.prize);x.wins=results.filter(t=>t.prize>0).length;
+ state.logs.unshift(x);state.logs.length=Math.min(state.logs.length,30);
+ const win=x.data[0][0];
+ $('balls').innerHTML=[...win].map(d=>'<div class="ball">'+d+'</div>').join('');
+ $('status').textContent=(x.replay?'Arşiv':'Simülasyon')+' · '+x.wins+' / '+tickets.length+' bilet kazandı';
+ $('start').innerHTML=icon('play')+'Tekrar çek';$('start').disabled=false;
+ $('quick').title='Hızlı çekiliş';$('quick').setAttribute('aria-label',$('quick').title);
+ $('date').disabled=false;$('clear').disabled=false;
+ paintResult(x);save();tap(true);if(x.prize>x.cost)confetti();
+}
+function start(fast=false,replay=false){
+ if(run){finish();return}
+ if(!tickets.length){toast('Önce en az bir bilet ekle.');$('number').focus();return}
+ const x={tickets:tickets.map(t=>({...t})),i:p.i,replay,data:draw(p,replay),cost:cost(),time:Date.now()};
+ run={x};$('result').hidden=true;
+ if(fast||replay||reduced()){finish();if(replay)details(x);return}
+ tap();$('start').disabled=true;$('start').textContent='Çekiliyor…';$('clear').disabled=true;$('date').disabled=true;
+ $('quick').title='Sonuca geç';$('quick').setAttribute('aria-label','Sonuca geç');
+ $('status').textContent='Büyük ikramiye numarası belirleniyor';
+ const balls=[...$('balls').children];let fixed=0;const now=performance.now();
+ balls.forEach(b=>b.className='ball');
+ run.timer=setInterval(()=>{
+  const next=Math.min(p.len,Math.floor((performance.now()-now)/530));
+  if(fixed===p.len){finish();return}
+  for(let j=fixed;j<p.len;j++){
+   balls[j].textContent=j<next?x.data[0][0][j]:randomInt(j===0?p.size/10**(p.len-1):10);
+   if(j<next){balls[j].classList.add('pop');tap()}
+  }
+  fixed=next
+ },62)
+}
+$('start').onclick=()=>start();$('quick').onclick=()=>start(true);
+$('replay').onclick=()=>{if(!blocked())start(true,true)};
+$('home').onclick=()=>scrollTo({top:0,behavior:reduced()?'instant':'smooth'});
+$('history').onclick=()=>{
+ if(blocked())return;
+ const logs=state.logs;
+ show('Çekiliş geçmişi',logs.length?'<p class="note">Bu tarayıcıdaki son 30 sonuç. Ayrıntıları görmek için satıra dokun.</p>'+logs.map((x,j)=>'<button class="item" data-log="'+j+'"><span>'+x.data[0][0]+' · '+plan(x.i).date+'<em>'+(x.replay?'Arşiv':'Simülasyon')+' · '+new Date(x.time).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+'</em></span><span>'+money(x.prize)+'<em>'+x.wins+' / '+x.tickets.length+' kazanan</em></span></button>').join('')+'<button class="secondary full" id="wipe">Geçmişi sil</button>':'<p class="empty">İlk çekilişinden sonra sonuçlarını burada görebilirsin.</p>');
+ $('body').querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>details(logs[+b.dataset.log]));
+ if($('wipe'))$('wipe').onclick=()=>promptAction('Geçmiş silinsin mi?','Tüm sonuçlar silinecek. Biletlerin korunacak.','Geçmişi sil',()=>{state.logs=[];save();idle()})
+};
+const official='https://www.millipiyangoonline.com/milli-piyango/';
+$('prizes').onclick=()=>{
+ const t=p.tiers;
+ show('İkramiye planı','<p>'+p.date+' · № '+p.no+'</p><p class="note">'+num(p.size)+' olası numara. '+num(sum(t,r=>r.qty))+' ödül planlanıyor. Aynı numara birden fazla kategoriye girebilir.</p><div class="choices" id="columns">'+[1,2,4].map(d=>'<button data-d="'+d+'">'+types[d]+'</button>').join('')+'</div><table><thead><tr><th>Eşleşme</th><th>Adet</th><th>İkramiye</th></tr></thead><tbody id="tbody"></tbody></table><h3>Toplam plan · '+money(p.total)+'</h3><p class="note">Toplam, tam biletler üzerinden hesaplanır. '+(p.year?'Büyük ikramiye satılan paylara eşit bölünür. Tabloda tüm payların satıldığı varsayılır.':'')+'</p><a class="note" href="'+official+'milli-piyango-ne-kadar-kazanabilirsin" target="_blank" rel="noopener">Resmî çekiliş planları</a>');
+ function render(d){$('tbody').innerHTML=t.map(r=>'<tr><td>'+r.title+'</td><td>'+num(r.qty)+'</td><td>'+money(r.value/d)+'</td></tr>').join('');$('columns').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',+b.dataset.d===d);b.onclick=()=>render(+b.dataset.d)})}
+ render(state.d)
+};
+$('stats').onclick=()=>{
+ if(blocked())return;
+ if(!tickets.length){toast('Analiz için bir bilet ekle.');return}
+ show('Tekrarlı çekiliş analizi','<p>'+p.date+' · '+tickets.length+' bilet · '+money(cost())+' / tur</p><p class="hint">Bir turda büyük ikramiyeyi eşleştirme olasılığın '+tickets.length+' / '+num(p.size)+'. Bu hesapta her numara eşit olasılıklıdır.</p><p class="note">Mevcut biletlerinle birbirinden bağımsız çekilişleri dene. Sonuçlar geçmişe eklenmez ve gelecek çekilişleri öngörmez.</p><div class="choices" id="batches">'+[100,1000,10000].map(n=>'<button data-n="'+n+'">'+num(n)+' tur</button>').join('')+'</div><div id="report" aria-live="polite"></div>');
+ const target=$('report');
+ $('batches').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.n;let j=0,back=0,gain=0,even=0,best=0,any=0,jacks=0;
+  const path=[0],price=cost();
+  $('batches').querySelectorAll('button').forEach(k=>{k.disabled=true;k.classList.toggle('active',b===k)});
+  function batch(){
+   if(!$('modal').open||!target.isConnected)return;
+   const begin=performance.now();
+   do{
+    const data=draw(p),all=evaluate(p,tickets,data),got=sum(all,t=>t.prize);
+    back+=got;if(got>0)any++;if(got>price)gain++;if(got===price)even++;if(got>best)best=got;
+    if(all.some(t=>t.which===0))jacks++;j++;if(j%(n/100)===0)path.push(back-price*j)
+   }while(j<n&&performance.now()-begin<18);
+   if(j<n){target.innerHTML='<h3>'+num(j)+' / '+num(n)+' tur</h3>';setTimeout(batch,1);return}
+   $('batches').querySelectorAll('button').forEach(k=>k.disabled=false);
+   const hi=Math.max(...path),lo=Math.min(...path),y=v=>6+100*(hi-v)/(hi-lo||1);
+   target.innerHTML=statsBox({cost:price*n,prize:back})+'<h3>Birikimli fark</h3><svg viewBox="0 0 400 116" class="graph" aria-label="Tur sayısına göre toplam ikramiye eksi bilet bedeli"><path d="M0 '+y(0)+'H400" stroke="#aaa" stroke-dasharray="4 3"/><polyline fill="none" stroke="'+(path.at(-1)<0?'#c91f37':'#157753')+'" stroke-width="2.5" points="'+path.map((v,i)=>4*i+','+y(v)).join(' ')+'"/></svg><div class="row note"><span>Başlangıç · 0 ₺</span><span>'+num(n)+' tur · '+money(path.at(-1))+'</span></div>'+summary([['Kârlı tur',num(gain)],['Başa baş',num(even)],['Zararlı tur',num(n-even-gain)]])+'<p>En yüksek tur ikramiyesi <b>'+money(best)+'</b><br>Ödül çıkan tur <b>'+num(any)+'</b><br>Büyük ikramiye <b>'+jacks+' kez</b><br>Geri dönüş oranı <b>%'+num(100*back/(n*price))+'</b></p><p class="note">Tutarlar brüttür. Tek bir deneme dizisi uzun vadeli ortalamayı temsil etmeyebilir.</p>'
+  }
+  batch()
+ })
+};
+$('help').onclick=()=>show('Nasıl çalışır?',`
+<p>Bu bağımsız Milli Piyango simülasyonunda para yatırılmaz, bilet satılmaz ve ödeme yapılmaz. Sonuçlar rastgeledir.</p>
+<h3>1. Çekiliş ve bilet</h3><p>Tarihe dokunarak 2026 takviminden veya 31 Aralık 2025’ten seçim yap. Örnek çeyrek bileti değiştirmek için biletin üstüne dokun. Her numaradan tek bir pay ekleyebilirsin.</p>
+<h3>2. Çekiliş</h3><p>Oynat düğmesi animasyonu başlatır. Çift ok sonucu hemen gösterir. Her ödül kategorisinde farklı numaralar çekilir. Aynı numara başka bir kategoride de çıkabilir.</p>
+<h3>3. İkramiye</h3><p>Son hane ödülleri kendi kategorisinde çekilen sayı ile karşılaştırılır. Amorti son rakamın iki amorti rakamından biriyle eşleşmesidir. Teselli için büyük ikramiye numarasından sadece bir basamak farklı olmalı. Çakışırsa en yüksek ödül geçerlidir.</p>
+<p>Normalde tam, yarım ve çeyrek biletler tutarın sırasıyla tamamını, yarısını ve dörtte birini alır. Yılbaşı büyük ikramiyesinde bilet düzenleme ekranından satılan pay adedini değiştirebilirsin.</p>
+<h3>Modelin sınırları</h3><p>Satış verileri kullanılmaz. Her geçerli numara için en az bir payın satıldığı, aksi seçilmedikçe tüm payların satıldığı varsayılır. Arşiv karşılaştırmasında da bu senaryo geçerlidir. Vergi kesintileri hesaba katılmaz.</p>
+<p>Biletlerin ve son 30 sonucun bu tarayıcıda kalır. Tarayıcı verilerini temizlersen silinir.</p>
+<div class="stack"><a href="${official}milli-piyango-ne-kadar-kazanabilirsin" target="_blank" rel="noopener">Resmî plan ve takvim</a><a href="${official}yilbasi-cekilisi-bileti" target="_blank" rel="noopener">Yılbaşı paylaşım kuralı</a><a href="${official}yilbasi-cekilis-sonuclari-bilet-sorgulama" target="_blank" rel="noopener">Resmî yılbaşı sonuçları</a></div>`);
+soundUI();change(state.i);backdrop();
+new ResizeObserver(backdrop).observe($('stage'));
+</script>
+</body></html>
