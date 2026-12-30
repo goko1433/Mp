@@ -29,6 +29,24 @@ body:has(dialog[open]){overflow:hidden}dialog{width:min(580px,96%);max-height:88
 @media(max-width:360px){#date{font-size:11px;gap:4px}.heading h2{font-size:16px}#number{letter-spacing:.09em}.mainTicket b,.mainTicket span,.stub span{font-size:10px}.mainTicket{padding-left:3%}.stub b{font-size:14px}.heading .link{font-size:12px}.center{padding:18px 0 13px}.eyebrow{margin-top:15px}}
 .summary.wide{grid-template-columns:1fr;gap:5px}.summary.wide>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px}.summary.wide b{white-space:nowrap}
 @media(max-width:390px){.summary.wide>div{padding:8px}.summary.wide b{font-size:12px}}
+#cash{background:white;border:1px solid var(--line);border-radius:20px;display:flex;align-items:center;padding:17px 24px;gap:22px;margin-bottom:18px;box-shadow:0 3px 8px #40162304}
+#openBank{text-align:left;gap:14px;justify-content:flex-start;min-width:21%;font-weight:500}
+.purse{width:46px;height:46px;flex:none;border-radius:15px;background:#fff0ef;color:var(--red);display:grid;place-items:center}.purse svg{width:24px;height:24px}
+.bankTitle{font-size:14px;display:flex;align-items:center;gap:6px;font-weight:650}.bankTitle span{color:var(--red);font-size:21px;line-height:14px}
+#balance{font-size:24px;letter-spacing:-.7px;display:block;line-height:1.23;margin:2px 0;overflow-wrap:anywhere}#rounds{display:block;font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;min-width:0}
+.metrics div{padding:4px 0 4px 18px;color:var(--muted);font-size:13px;border-left:1px solid var(--line)}
+.metrics b{display:block;font-size:18px;line-height:1.3;color:var(--ink);margin-top:4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#net.profit{color:#147353}#net.loss{color:var(--red)}#reset{color:var(--red);font-size:14px}
+.resetItem{text-align:left}.resetItem span:first-child{text-align:left}.resetItem em{font-size:13px;margin-top:5px}.resetItem svg{color:var(--red)}
+#storageError{margin-bottom:12px}.pager{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}.pager button{color:var(--red);font-size:13px;padding:7px 3px}.pager input{padding:5px;text-align:center;font-size:14px;border-radius:8px;width:82px}.pager label{font-size:13px;color:var(--muted)}.searchrow{display:flex;gap:7px;margin:10px 0}.searchrow input{padding:8px 12px}.searchrow button{flex:none}#qty{margin:6px 0 10px}#presets{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}#presets button{font-size:13px;padding:9px 1px}
+#tickets{max-height:300px}.wallet{min-height:0}.grid{align-items:start}
+#range{margin-bottom:2px}#cash button:hover{filter:brightness(.95)}
+#bulk{background:#ffefed;border-radius:10px;padding:8px 11px}
+#count{font-size:12px;letter-spacing:0}
+@media(max-width:960px){#cash{padding:15px;gap:12px}.metrics div{font-size:12px;padding-left:8px}.metrics b{font-size:15px}.purse{display:none}}
+@media(max-width:800px){#cash{display:grid;grid-template-columns:1fr auto;gap:11px;margin-bottom:14px}.metrics{grid-area:2/1/3/3;padding-top:10px;border-top:1px solid var(--line)}.metrics div{font-size:11px;padding:0 5px;text-align:center;border:0}.metrics b{font-size:14px}.purse{display:grid;width:40px;height:40px}#openBank{gap:10px}#balance{font-size:21px}#reset{font-size:13px;padding:9px 11px}.stage{margin-bottom:12px}.bankTitle{font-size:13px}#rounds{font-size:11px}#cash{padding:13px 12px}.metrics.large{display:flex;flex-direction:column;gap:4px}.metrics.large div{display:flex;align-items:center;justify-content:space-between;font-size:12px}.metrics.large b{margin:0}.pager input{width:68px}}
+@media(max-width:380px){#openBank .purse{display:none}.metrics div{padding:0;font-size:10px}.metrics b{font-size:12px}.pager button,.pager label{font-size:11px}.pager input{width:54px}#count{font-size:10px}.wallet h2{font-size:14px}.wallet h2 svg{display:none}}
 </style></head>
 <body>
 <header><div class="wrap top">
@@ -47,6 +65,12 @@ body:has(dialog[open]){overflow:hidden}dialog{width:min(580px,96%);max-height:88
 <div class="actions"><button id="start" class="gold"></button><button id="quick" aria-label="Hızlı çekiliş" title="Hızlı çekiliş"><i data-i="fast"></i></button></div>
 <div id="status" role="status"></div>
 </div></section>
+<section id="cash" aria-label="Kasa durumu">
+<button id="openBank" aria-label="Toplam kasa ve başlangıç bakiyesi"><span class="purse"><i data-i="wallet"></i></span><span><span class="bankTitle">Toplam kasa <span aria-hidden="true">›</span></span><b id="balance"></b><span class="note" id="rounds"></span></span></button>
+<div class="metrics"><div>Toplam harcama<b id="spent"></b></div><div>Toplam ikramiye<b id="earned"></b></div><div>Net kâr / zarar<b id="net"></b></div></div>
+<button id="reset" class="secondary"><i data-i="clock"></i>Sıfırla</button>
+</section>
+<div class="hint" id="storageError" hidden>Depolama dolu veya kapalı. Son değişiklikler yalnızca bu sekmede kalır.</div>
 <section id="result" hidden></section>
 <div class="grid">
 <section class="panel">
@@ -61,7 +85,7 @@ body:has(dialog[open]){overflow:hidden}dialog{width:min(580px,96%);max-height:88
 </section>
 <section class="panel wallet">
 <div class="heading"><h2><i data-i="wallet"></i>Biletlerim <small id="count"></small></h2><button id="clear" class="muted link"><i data-i="trash"></i>Temizle</button></div>
-<div id="tickets"></div>
+<form id="locateForm" class="searchrow" hidden><input id="locate" aria-label="Bilet numarası ara" placeholder="Bilet numarası ara" inputmode="numeric" maxlength="7"><button class="secondary">Bul</button></form><div id="tickets"></div><div id="ticketPages"></div>
 <div class="row bill"><span>Toplam bilet bedeli</span><strong id="total"></strong></div>
 </section></div>
 <div id="replayBar" hidden><div><b>Arşivde dene</b><div class="note" id="archiveInfo"></div></div><button id="replay" class="secondary">Sonuçla karşılaştır</button></div>
@@ -244,7 +268,7 @@ let state={i:22,d:4,wallets:{},logs:[],audio:false};
 try{const r=JSON.parse(localStorage.getItem(key));if(r&&dates[r.i]&&Array.isArray(r.logs)&&r.wallets&&!/[<>&\\]/.test(JSON.stringify(r)))state=r}catch{}
 let p=plan(state.i),tickets,run=null,toastTimer,ctx,safe=true;
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800)}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{if(safe)toast('Depolama dolu veya kapalı. Değişiklikler bu sekmede kalır.');safe=false}}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));$('storageError').hidden=true}catch{$('storageError').hidden=false;if(safe)toast('Depolama dolu veya kapalı. Değişiklikler bu sekmede kalır.');safe=false}}
 function show(title,content){
  $('title').textContent=title;$('body').innerHTML=content;
  if(!$('modal').open)$('modal').showModal();
@@ -272,9 +296,296 @@ function tap(final=false){
  }catch{state.audio=false;soundUI();toast('Bu cihazda ses kullanılamıyor.')}
 }
 $('sound').onclick=()=>{state.audio=!state.audio;soundUI();tap();save()};
-const cost=()=>sum(tickets,t=>p.price/t.d);
-const fresh=()=>{let n;do{n=padded(randomInt(p.size),p.len)}while(tickets.some(t=>t.n===n));return n};
+// Each block stores a half-open interval of a reproducible shuffled ticket list.
+// A few random shifts per row and column allow lookup in both directions.
+const blockSize=b=>(b.hi-b.lo)*b.m;
+const countBook=book=>sum(book.blocks,blockSize);
+const emptyBook=()=>({seed:randomInt(4294967296),blocks:[]});
+const engines=new WeakMap();
+function ticketOrder(book,a){
+ if(engines.has(book))return engines.get(book);
+ let seed=book.seed;
+ function shifts(n,limit){
+  const v=new Uint16Array(n);
+  for(let i=0;i<n;i++){
+   let z=seed=(seed+0x6d2b79f5)>>>0;
+   z=Math.imul(z^(z>>>15),z|1);z^=z+Math.imul(z^(z>>>7),z|61);
+   v[i]=((z^(z>>>14))>>>0)%limit;
+  }return v
+ }
+ const H=a.size/1000,A=shifts(1000,H),B=shifts(H,1000),C=shifts(1000,H),D=shifts(H,1000);
+ const order={
+  value(r){
+   let x=Math.floor(r/1000),y=r%1000;
+   x=(x+A[y])%H;y=(y+B[x])%1000;x=(x+C[y])%H;y=(y+D[x])%1000;
+   return x*1000+y;
+  },
+  rank(n){
+   let x=Math.floor(n/1000),y=n%1000;
+   y=(y+1000-D[x])%1000;x=(x+H-C[y])%H;y=(y+1000-B[x])%1000;x=(x+H-A[y])%H;
+   return x*1000+y;
+  }
+ };
+ engines.set(book,order);return order;
+}
+function single(book,a,t){
+ const lo=ticketOrder(book,a).rank(+t.n);
+ return {lo,hi:lo+1,d:t.d,sold:t.sold,m:1}
+}
+function upgrade(list,a){
+ if(!Array.isArray(list))return list;
+ const book=emptyBook();book.blocks=list.map(t=>single(book,a,t));return book
+}
+function gaps(book,a){
+ const free=[];let at=0;
+ for(const b of [...book.blocks].sort((x,y)=>x.lo-y.lo)){
+  if(b.lo>at)free.push([at,b.lo]);at=Math.max(at,b.hi)
+ }
+ if(at<a.size)free.push([at,a.size]);return free
+}
+function remaining(book,a){return sum(gaps(book,a),g=>g[1]-g[0])}
+function addRandom(book,a,n,d){
+ const blocks=[];
+ function push(lo,hi,m=1){blocks.push({lo,hi,m,d,sold:d})}
+ for(const [lo,end] of gaps(book,a)){
+  const len=Math.min(n,end-lo);push(lo,lo+len);n-=len;if(!n)break
+ }
+ if(n>=a.size){push(0,a.size,Math.floor(n/a.size));n%=a.size}
+ if(n)push(0,n);
+ book.blocks=blocks.concat(book.blocks)
+}
+function findTicket(book,a,n){
+ const r=ticketOrder(book,a).rank(+n);let pos=0;
+ for(const b of book.blocks){
+  if(r>=b.lo&&r<b.hi)return pos+r-b.lo;
+  pos+=blockSize(b)
+ }
+ return -1
+}
+function sliceBook(book,a,from,take){
+ const list=[],order=ticketOrder(book,a);let at=0;
+ for(const b of book.blocks){
+  const end=at+blockSize(b);
+  if(end>from)for(let j=Math.max(at,from);j<Math.min(end,from+take);j++){
+   const r=b.lo+(j-at)%(b.hi-b.lo);
+   list.push({n:padded(order.value(r),a.len),d:b.d,sold:b.sold,pos:j})
+  }
+  at=end;if(at>=from+take)break
+ }
+ return list
+}
+function replaceAt(book,a,pos,t){
+ let at=0;
+ for(let i=0;i<book.blocks.length;i++){
+  const b=book.blocks[i],len=b.hi-b.lo;
+  if(pos>=at+blockSize(b)){at+=blockSize(b);continue}
+  const before=Math.floor((pos-at)/len),r=b.lo+(pos-at)%len;
+  const parts=[{...b,m:before},{...b,hi:r,m:1},...(t?[single(book,a,t)]:[]),{...b,lo:r+1,m:1},{...b,m:b.m-before-1}];
+  book.blocks.splice(i,1,...parts.filter(z=>z.hi>z.lo&&z.m>0));return
+ }
+}
+// Lower suffixes are indexed once. Each draw adjusts only the matching
+// suffixes, charging the largest award exactly once even when tiers overlap.
+let activeIndex;
+function makeIndex(book,a){
+ const order=ticketOrder(book,a),levels=[null],ranges=[...book.blocks].sort((x,y)=>x.lo-y.lo);
+ const simple=countBook(book)===a.size-remaining(book,a);
+ for(let k=1;k<=5;k++){
+  const limit=10**k;
+  levels.push({qty:new Float64Array(limit),units:new Float64Array(limit),first:new Uint32Array(limit)})
+ }
+ const l=levels[5];
+ for(const b of ranges){
+  const unit=4*b.m/b.d;
+  for(let r=b.lo;r<b.hi;r++){
+   const n=order.value(r),v=n%100000;
+   l.qty[v]+=b.m;l.units[v]+=unit;l.first[v]=n
+  }
+ }
+ for(let k=4;k>0;k--){
+  const cur=levels[k],src=levels[k+1];
+  for(let j=0;j<src.qty.length;j++)if(src.qty[j]){
+   const v=j%cur.qty.length;cur.qty[v]+=src.qty[j];cur.units[v]+=src.units[j];cur.first[v]=src.first[j]
+  }
+ }
+ function lookup(n,cb){
+  const r=order.rank(n);
+  if(!simple){for(const b of ranges)if(b.lo<=r&&r<b.hi)cb(b);return}
+  let left=0,right=ranges.length-1;
+  while(left<=right){
+   const mid=(left+right)>>>1,b=ranges[mid];
+   if(r<b.lo)right=mid-1;else if(r>=b.hi)left=mid+1;else {cb(b);return}
+  }
+ }
+ return {book,levels,lookup}
+}
+function indexFor(book,a){
+ if(activeIndex?.book!==book)activeIndex=makeIndex(book,a);
+ return activeIndex
+}
+function settle(a,idx,data,verbose=false){
+ const lower=Array(7),exact=new Map(),hits=verbose?data.map(()=>new Set()):null;
+ let prize=0,wins=0,best=0,example=null,jack=false;
+ function prior(n,k){for(let j=k-1;j>0;j--)if(lower[j]?.has(n%(10**j)))return lower[j].amount;return 0}
+ function track(n,value){if(verbose&&value>best){best=value;example=padded(n,a.len)}}
+ for(let i=a.tiers.length-1;i>=0;i--){
+  const tier=a.tiers[i],k=tier.digits;
+  if(k===a.len){
+   for(const s of data[i]){
+    const n=+s;
+    if(!exact.has(n))exact.set(n,[]);
+    exact.get(n).push(i)
+   }
+   continue
+  }
+  const set=new Set();lower[k]=set;set.amount=tier.value;
+  for(const s of data[i]){
+   const n=+s;set.add(n);
+   if(k===6){
+    for(let v=n;v<a.size;v+=1000000)idx.lookup(v,b=>{
+     const old=prior(v,k);prize+=(tier.value-old)*b.m/b.d;if(!old)wins+=b.m;
+     if(verbose){hits[i].add(s);track(v,tier.value/b.d)}
+    })
+   }else{
+    const table=idx.levels[k];if(!table.qty[n])continue;
+    const old=prior(n,k);prize+=(tier.value-old)*table.units[n]/4;
+    if(!old)wins+=table.qty[n];
+    if(verbose){hits[i].add(s);track(table.first[n],tier.value/4)}
+   }
+  }
+ }
+ for(const [n,ids] of exact)idx.lookup(n,b=>{
+  const old=prior(n,a.len)/b.d;let top=old;
+  for(const i of ids){
+   if(!i)jack=true;
+   if(verbose)hits[i].add(padded(n,a.len));
+   top=Math.max(top,a.tiers[i].value/(!i&&a.year?b.sold:b.d))
+  }
+  if(!old)wins+=b.m;prize+=(top-old)*b.m;track(n,top)
+ });
+ return {prize,wins,hits,example,jack}
+}
+function emptyBank(initial=0){return {initial,rounds:0,count:0,spent:0,earned:0,wins:0,best:0,series:[0]}}
+function post(x){
+ if(x.replay)return;
+ const k=state.bank;
+ k.rounds++;k.count+=x.count;k.spent+=x.cost;k.earned+=x.prize;k.wins+=x.wins;
+ k.best=Math.max(k.best,x.prize);k.series.push(k.earned-k.spent);
+ if(k.series.length>31)k.series.shift()
+}
+const migrate=!state.bank;
+if(migrate)state.bank=emptyBank();
+for(const i of Object.keys(state.wallets)){
+ if(dates[i])state.wallets[i]=upgrade(state.wallets[i],plan(+i))
+}
+for(const x of [...state.logs].reverse()){
+ if(x.tickets){x.book=upgrade(x.tickets,plan(x.i));x.count=x.tickets.length;delete x.tickets}
+ if(migrate)post(x)
+}
+const net=k=>k.earned-k.spent;
+const signed=v=>(v>0?'+':'')+money(v);
+function renderBank(){
+ const k=state.bank;
+ $('balance').textContent=money(k.initial+net(k));
+ document.querySelector('.metrics').classList.toggle('large',Math.max(k.spent,k.earned)>=1000000);
+ $('spent').textContent=money(k.spent);$('earned').textContent=money(k.earned);
+ $('net').textContent=signed(net(k));$('net').className=net(k)<0?'loss':net(k)>0?'profit':'';
+ $('rounds').textContent=num(k.rounds)+' çekiliş · '+num(k.count)+' bilet';
+}
+function bankDetails(){
+ if(blocked())return;
+ const k=state.bank,s=k.series,lo=Math.min(0,...s),hi=Math.max(0,...s),scale=n=>8+84*(hi-n)/(hi-lo||1);
+ const line=s.map((v,i)=>i*390/(s.length-1||1)+5+','+scale(v)).join(' ');
+ const chart=k.rounds?'<h3>Net sonuç · Son '+Math.min(30,k.rounds)+' çekiliş</h3><svg class="graph" viewBox="0 0 400 100" aria-label="Kümülatif kâr zarar"><path d="M0 '+scale(0)+'H400" stroke="#999" stroke-dasharray="4 3"/><polyline fill="none" stroke="'+(net(k)<0?'#c91f37':'#157753')+'" stroke-width="2.8" points="'+line+'"/></svg><div class="row note"><span>'+signed(s[0])+'</span><span>'+signed(net(k))+'</span></div>':'';
+ show('Toplam kasa','<p class="hint">Tüm tarihlerdeki normal ve hızlı çekilişler kasaya işlenir. Her turda bilet bedeli düşülür ve brüt ikramiye eklenir. Arşiv ve analiz kasayı etkilemez.</p>'+
+ summary([['Güncel bakiye',money(k.initial+net(k))],['Net kâr / zarar',signed(net(k))],['Geri dönüş',k.spent?'%'+num(k.earned*100/k.spent):'—']])+
+ summary([['Çekiliş',num(k.rounds)],['Kullanılan bilet',num(k.count)],['Kazanan bilet',num(k.wins)]])+
+ '<div class="row bill">En yüksek tur ikramiyesi <strong>'+money(k.best)+'</strong></div>'+chart+
+ '<h3>Başlangıç bakiyesi (₺)</h3><input id="opening" aria-label="Başlangıç bakiyesi" type="number" min="0" step="0.01" inputmode="decimal" value="'+k.initial+'"><div class="note">Başlangıç tutarını değiştirmek sonuçları silmez. Eksi bakiyeyle de simülasyona devam edebilirsin.</div><button id="setCash" class="primary">Bakiyeyi güncelle</button><button id="bankReset" class="secondary full">Sıfırlama seçenekleri</button>');
+ $('setCash').onclick=()=>{
+  const input=$('opening'),amount=input.valueAsNumber;
+  if(!Number.isFinite(amount)||!input.checkValidity()||!Number.isSafeInteger(Math.round(amount*100))){input.setCustomValidity('Geçerli bir tutar gir.');input.reportValidity();input.oninput=()=>input.setCustomValidity('');return}
+  k.initial=amount;save();renderBank();closeBox();toast('Başlangıç bakiyesi güncellendi.')
+ };
+ $('bankReset').onclick=resetOptions
+}
+function resetOptions(){
+ if(blocked())return;
+ const options=[
+ ['Kasayı sıfırla','Bakiye, başlangıç tutarı ve kasa istatistikleri sıfırlanır. Biletler ve geçmiş kalır.',()=>{state.bank=emptyBank();renderBank();save()}],
+ ['Biletleri temizle',p.date+' için '+num(ticketCount())+' bilet kaldırılır. Kasa ve geçmiş kalır.',()=>{tickets.blocks=[];refreshBook()}],
+ ['Geçmişi sil','Sonuç kayıtları silinir. Biletlerin ve toplam kasa korunur.',()=>{state.logs=[];idle();save()}],
+ ['Her şeyi sıfırla','Tüm tarihlerin biletleri, kasa, geçmiş ve ayarlar temizlenir. Bu işlem geri alınamaz.',()=>{
+  state={d:4,i:22,wallets:Object.fromEntries(dates.map((_,i)=>[i,emptyBook()])),logs:[],audio:false,bank:emptyBank()};
+  soundUI();change(22);renderBank();save()
+ }]
+ ];
+ show('Sıfırlama seçenekleri','<p class="note">Devam etmeden önce seçimini onaylaman istenecek.</p>'+options.map(([title,desc],i)=>'<button class="item resetItem" data-reset="'+i+'"><span>'+title+'<em>'+desc+'</em></span>'+icon('trash')+'</button>').join(''));
+ $('body').querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{
+  const [title,desc,reset]=options[+b.dataset.reset];
+  promptAction(title,desc,'Onayla',()=>{reset();toast('İşlem tamamlandı.')})
+ })
+}
+$('openBank').onclick=bankDetails;$('reset').onclick=resetOptions;renderBank();
+let page=0;
+const ticketCount=()=>countBook(tickets),cost=()=>sum(tickets.blocks,b=>blockSize(b)*p.price/b.d);
+function fresh(){
+ const free=gaps(tickets,p);let i=randomInt(sum(free,g=>g[1]-g[0])||p.size);
+ for(const [lo,hi] of free){
+  if(i<hi-lo)return padded(ticketOrder(tickets,p).value(lo+i),p.len);
+  i-=hi-lo
+ }
+ return padded(i,p.len)
+}
 function shuffle(){$('number').value=fresh()}
+function pageNav(target,at,count,size,go){
+ const pages=Math.ceil(count/size),holder=$(target);
+ holder.innerHTML='';if(pages<2)return;
+ holder.innerHTML='<div class="pager"><button '+(!at?'disabled':'')+'>‹ Önceki</button><label><input type="text" inputmode="numeric" aria-label="Sayfa" value="'+(at+1)+'"> / '+num(pages)+'</label><button '+(at+1>=pages?'disabled':'')+'>Sonraki ›</button></div>';
+ const [prev,next]=holder.querySelectorAll('button'),input=holder.querySelector('input');
+ prev.onclick=()=>go(at-1);next.onclick=()=>go(at+1);
+ input.onfocus=()=>input.select();
+ input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
+ input.onchange=()=>{const v=+input.value;if(Number.isInteger(v)&&v>=1&&v<=pages)go(v-1);else input.value=at+1}
+}
+function wallet(at=page){
+ const count=ticketCount();
+ page=Math.max(0,Math.min(at,Math.ceil(count/10)-1));
+ $('count').textContent=num(count);$('clear').disabled=!count||!!run;
+ $('tickets').innerHTML=count?sliceBook(tickets,p,page*10,10).map(ticket).join(''):'<div class="empty">Çekilişe katılmak için bilet ekle.</div>';
+ $('tickets').scrollTop=0;$('total').textContent=money(cost());
+ pageNav('ticketPages',page,count,10,wallet);
+ $('locateForm').hidden=count<=10;
+}
+$('locateForm').onsubmit=e=>{
+ e.preventDefault();const n=$('locate').value,at=findTicket(tickets,p,n);
+ if(n.length!==p.len||!/^\d+$/.test(n)||+n>=p.size||at<0){toast('Numara biletlerin arasında bulunamadı.');return}
+ wallet(Math.floor(at/10));const item=$('tickets').children[at%10];item.scrollIntoView({block:'nearest'});item.querySelector('button').focus({preventScroll:true})
+};
+function refreshBook(at=0){activeIndex=null;wallet(at);idle();shuffle();save()}
+function added(n,manual=false){
+ if(blocked())return;
+ if(manual)tickets.blocks.unshift(single(tickets,p,{n:$('number').value,d:state.d,sold:state.d}));
+ else addRandom(tickets,p,n,state.d);
+ refreshBook();toast(num(n)+' bilet eklendi.')
+}
+$('form').onsubmit=e=>{e.preventDefault();const msg=valid($('number').value);if(msg)toast(msg);else added(1,true)};
+$('bulk').onclick=()=>{
+ if(blocked())return;
+ const available=remaining(tickets,p),unit=p.price/state.d;
+ show('Toplu bilet ekle','<p>'+types[state.d]+' bilet · '+money(unit)+' / adet</p><label for="qty">Eklenecek bilet adedi</label><input type="text" inputmode="numeric" id="qty" value="100"><div id="presets" class="choices">'+[100,1000,10000,100000].map(n=>'<button data-qty="'+n+'">'+num(n)+'</button>').join('')+'</div><div class="note">'+num(ticketCount())+' biletin var. Bu çekilişte '+num(available)+' farklı numara daha eklenebilir.</div><div id="repeatNote" class="hint" hidden></div><div id="afterQty" class="row bill"></div><button id="generate" class="primary"></button>');
+ function update(){
+  const value=$('qty').value.trim(),n=+value;
+  const ok=/^\d+$/.test(value)&&n>0&&Number.isSafeInteger(n+ticketCount())&&Number.isSafeInteger(cost()+n*unit);
+  $('generate').disabled=!ok;$('generate').textContent=ok?money(n*unit)+' · Biletleri ekle':'Geçerli bir tam sayı gir';
+  $('afterQty').textContent=ok?'Yeni toplam: '+num(ticketCount()+n)+' bilet · '+money(cost()+n*unit):'';
+  $('repeatNote').hidden=!ok||n<=available;
+  if(ok&&n>available)$('repeatNote').textContent='Tüm numaralar dolduktan sonra '+num(n-available)+' ek bilet, mevcut numaraların simülasyon kopyası olur. Her kopyanın bedeli ve ikramiyesi ayrı sayılır. Büyük ikramiyeyi eşleştirme olasılığı %100’ü geçmez.'
+ }
+ $('qty').oninput=update;$('qty').onfocus=e=>e.target.select();update();
+ $('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('qty').value=b.dataset.qty;update()});
+ $('generate').onclick=()=>{const n=+$('qty').value;closeBox();added(n)}
+};
 function drawTypes(){
  $('types').innerHTML=[4,2,1].map(d=>'<button data-type="'+d+'" aria-pressed="'+(d===state.d)+'">'+types[d]+'<b>'+money(p.price/d)+'</b></button>').join('');
 }
@@ -284,28 +595,22 @@ const ticketArt='<svg class="art" viewBox="0 0 520 142" preserveAspectRatio="non
  '<g transform="translate(328 69)" fill="none" stroke="#d2203c" opacity=".23">'+Array.from({length:36},(_,i)=>'<ellipse rx="45" ry="76" transform="rotate('+i*5+')"/>').join('')+
  '<circle r="37" stroke-width="3"/><path fill="#d2203c" d="M0-30 7-10 29-10 12 4 18 25 0 13-18 25-12 4-29-10-7-10Z"/></g></svg>';
 function ticket(t){
- return '<div class="ticket">'+ticketArt+'<button class="mainTicket" data-edit="'+t.n+'" aria-label="'+t.n+' numaralı bileti düzenle"><b>'+types[t.d].toLocaleUpperCase('tr')+' BİLET · '+money(p.price/t.d)+'</b><strong>'+t.n+'</strong><span>'+p.date+(p.year&&t.sold!==t.d?' · '+t.sold+' satılan pay':' · Simülasyon')+'</span></button><button data-edit="'+t.n+'" class="stub" aria-label="Bilet ayrıntıları"><b>1/'+t.d+'</b><span>№ '+p.no+'</span><i class="barcode"></i></button><button aria-label="'+t.n+' numaralı bileti kaldır" class="remove" data-delete="'+t.n+'">'+icon('x')+'</button></div>';
-}
-function wallet(){
- $('count').textContent=tickets.length;$('clear').disabled=!tickets.length||!!run;
- $('tickets').innerHTML=tickets.length?tickets.map(ticket).join(''):'<div class="empty">Çekilişe katılmak için bilet ekle.</div>';
- $('total').textContent=money(cost());save();
+ return '<div class="ticket">'+ticketArt+'<button class="mainTicket" data-edit="'+t.pos+'" aria-label="'+t.n+' numaralı bileti düzenle"><b>'+types[t.d].toLocaleUpperCase('tr')+' BİLET · '+money(p.price/t.d)+'</b><strong>'+t.n+'</strong><span>'+p.date+(p.year&&t.sold!==t.d?' · '+t.sold+' satılan pay':' · Simülasyon')+'</span></button><button data-edit="'+t.pos+'" class="stub" aria-label="Bilet ayrıntıları"><b>1/'+t.d+'</b><span>№ '+p.no+'</span><i class="barcode"></i></button><button aria-label="'+t.n+' numaralı bileti kaldır" class="remove" data-delete="'+t.pos+'">'+icon('x')+'</button></div>';
 }
 function idle(){
  $('result').hidden=true;
  $('balls').innerHTML='<div class="ball idle">?</div>'.repeat(p.len);
- $('status').textContent=tickets.length?tickets.length+' bilet hazır  ·  '+money(cost()):'Henüz bilet yok';
+ $('status').textContent=ticketCount()?num(ticketCount())+' bilet hazır  ·  '+money(cost()):'Henüz bilet yok';
  $('start').innerHTML=icon('play')+'Çekilişi başlat';$('start').disabled=false
 }
 function change(i){
- state.i=i;p=plan(i);const isNew=!state.wallets[i];tickets=state.wallets[i]??=[];
- if(isNew){
-  tickets.push({n:fresh(),d:4,sold:4})
- }
+ state.i=i;p=plan(i);const isNew=!state.wallets[i];tickets=state.wallets[i]??=emptyBook();
+ if(isNew)addRandom(tickets,p,1,4);
+ $('locate').value=''; $('locate').maxLength=p.len;
  $('when').textContent=p.date+' · '+p.name;$('amount').textContent=money(p.jackpot);
  $('number').maxLength=p.len;$('range').textContent=p.len+' hane · '+'0'.repeat(p.len)+' – '+(p.size-1);
  $('replayBar').hidden=i===22;$('archiveInfo').textContent=p.date+' tarihinde çekilen numaralarla karşılaştır.';
- drawTypes();wallet();idle();shuffle();$('tickets').scrollTop=0;
+ drawTypes();refreshBook();$('tickets').scrollTop=0;
 }
 function datesBox(){
  show('Çekiliş seç', '<p class="note">Tarihe göre biletlerin ayrı saklanır. Her tarihte bir örnek çeyrek bilet hazır gelir.</p>'+
@@ -318,29 +623,15 @@ $('number').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'');
 $('number').onfocus=e=>e.target.select();
 function valid(n,old){
  if(!/^\d+$/.test(n)||n.length!==p.len||+n>=p.size)return 'Geçerli aralık: '+$('range').textContent;
- if(n!==old&&tickets.some(t=>t.n===n))return 'Bu numara zaten biletlerinde var.';
+ if(n!==old&&findTicket(tickets,p,n)>=0)return 'Bu numara zaten biletlerinde var.';
  return '';
 }
 const blocked=()=>{if(run){toast('Önce çekilişi tamamla.');return true}return false};
-function added(n){
- if(blocked())return;
- if(tickets.length+n>100){toast('Her çekiliş için en fazla 100 bilet eklenebilir.');return}
- for(let i=0;i<n;i++)tickets.unshift({n:n===1?$('number').value:fresh(),d:state.d,sold:state.d});
- wallet();idle();shuffle();$('tickets').scrollTop=0;toast(n+' bilet eklendi.')
-}
-$('form').onsubmit=e=>{e.preventDefault();const msg=valid($('number').value);if(msg)toast(msg);else added(1)};
-$('bulk').onclick=()=>{
- if(blocked())return;
- show('Toplu bilet ekle','<p>'+types[state.d]+' bilet · '+money(p.price/state.d)+' / adet</p><p class="note">Her bilet için farklı bir numara oluşturulur. Kalan kapasite: '+(100-tickets.length)+'</p><label for="qty">Bilet adedi</label><input type="number" inputmode="numeric" id="qty" min="1" max="'+(100-tickets.length)+'" value="'+Math.min(10,100-tickets.length)+'"><button id="generate" class="primary"></button>');
- function update(){const n=+$('qty').value;$('generate').disabled=!(n>=1&&Number.isInteger(n)&&n<=100-tickets.length);$('generate').textContent=$('generate').disabled?'Geçerli adet gir':money(n*p.price/state.d)+' · Biletleri ekle'}
- $('qty').oninput=update;update();
- $('generate').onclick=()=>{const n=+$('qty').value;closeBox();if(n===1)shuffle();added(n)};
-};
-$('clear').onclick=()=>promptAction('Biletler temizlensin mi?',p.date+' için '+tickets.length+' bilet kaldırılacak. Geçmiş sonuçlar korunacak.','Biletleri temizle',()=>{tickets.length=0;wallet();idle()});
+$('clear').onclick=()=>promptAction('Biletler temizlensin mi?',p.date+' için '+num(ticketCount())+' bilet kaldırılacak. Kasa ve geçmiş korunacak.','Biletleri temizle',()=>{tickets.blocks=[];refreshBook()});
 $('tickets').onclick=e=>{
  const b=e.target.closest('button');if(!b||blocked())return;
- if(b.dataset.delete){tickets.splice(tickets.findIndex(t=>t.n===b.dataset.delete),1);wallet();idle();return}
- const t=tickets.find(t=>t.n===b.dataset.edit);
+ if(b.dataset.delete!==undefined){replaceAt(tickets,p,+b.dataset.delete,null);refreshBook(page);return}
+ const t=sliceBook(tickets,p,+b.dataset.edit,1)[0];
  show('Bileti düzenle','<div class="stack"><label>Bilet numarası<input id="edit" inputmode="numeric" maxlength="'+p.len+'" value="'+t.n+'"></label><div class="note">'+$('range').textContent+'</div><label>Bilet türü<select id="share">'+[4,2,1].map(d=>'<option value="'+d+'" '+(d===t.d?'selected':'')+'>'+types[d]+' · '+money(p.price/d)+'</option>').join('')+'</select></label><div id="split"></div><div id="error" role="alert" class="error"></div></div><button id="apply" class="primary">Kaydet</button>');
  function split(sold){
   const d=+$('share').value;
@@ -349,56 +640,83 @@ $('tickets').onclick=e=>{
  }
  split(t.sold);$('share').onchange=()=>split(+$('share').value);
  $('apply').onclick=()=>{const n=$('edit').value,msg=valid(n,t.n);if(msg){$('error').textContent=msg;return}
- Object.assign(t,{n,d:+$('share').value,sold:+($('sold')?.value||$('share').value)});closeBox();wallet();idle()}
+ Object.assign(t,{n,d:+$('share').value,sold:+($('sold')?.value||$('share').value)});replaceAt(tickets,p,t.pos,t);closeBox();refreshBook(page)}
 };
 function summary(rows){return '<div class="summary'+(rows.some(row=>String(row[1]).length>12)?' wide':'')+'">'+rows.map(([name,v,cls])=>'<div><span>'+name+'</span><b class="'+(cls||'')+'">'+v+'</b></div>').join('')+'</div>'}
 function statsBox(x){const diff=x.prize-x.cost;return summary([['Bilet bedeli',money(x.cost)],['Brüt ikramiye',money(x.prize)],['Fark',(diff>0?'+':'')+money(diff),diff<0?'loss':diff>0?'profit':'']])}
 function label(x){return x.replay?'Arşiv karşılaştırması':'Simülasyon sonucu'}
-function paintResult(x){
+function paintResult(x,out){
  $('result').hidden=false;
- $('result').innerHTML='<div class="heading"><h2>'+icon('cup')+label(x)+'</h2><button id="detail" class="link">Tüm sonuçlar</button></div><div class="note">'+x.wins+' / '+x.tickets.length+' bilete ikramiye çıktı. Amorti rakamları: '+x.data.at(-2).join(' ve ')+'.</div>'+statsBox(x)+'<div id="brief"></div>';
+ $('result').innerHTML='<div class="heading"><h2>'+icon('cup')+label(x)+'</h2><button id="detail" class="link">Tüm sonuçlar</button></div><div class="note">'+num(x.wins)+' / '+num(x.count)+' bilete ikramiye çıktı. Amorti rakamları: '+x.data.at(-2).join(' ve ')+'.</div>'+statsBox(x)+'<div id="brief"></div>';
  $('detail').onclick=()=>details(x);
- $('brief').innerHTML=rowsFor(x).slice(0,3).join('')+(x.tickets.length>3?'<button id="more" class="link full">Tüm biletleri gör</button>':'');
+ const first=sliceBook(x.book,p,0,3);
+ if(out.example&&!first.some(t=>t.n===out.example))first.unshift(...sliceBook(x.book,p,findTicket(x.book,p,out.example),1));
+ $('brief').innerHTML=rowsFor(x,first).slice(0,3).join('')+(x.count>3?'<button id="more" class="link full">Tüm biletleri gör</button>':'');
  if($('more'))$('more').onclick=()=>details(x)
 }
-function rowsFor(x){
+function exportTickets(x,a){
+ let from=0,take=x.count;
+ function download(){
+  const parts=['\uFEFFTarih;Mod;Numara;Tür;Bedel;Eşleşme;İkramiye;Satılan pay\r\n'];
+  for(let j=from;j<from+take;j+=2000){
+   const list=sliceBook(x.book,a,j,Math.min(2000,from+take-j));
+   parts.push(evaluate(a,list,x.data).map(t=>[dates[x.i],label(x),t.n,types[t.d],a.price/t.d,t.which<0?'Yok':a.tiers[t.which].title,t.prize.toFixed(2).replace('.',','),a.year?t.sold:''].join(';')).join('\r\n')+'\r\n')
+  }
+  const url=URL.createObjectURL(new Blob(parts,{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='PiyangoLab-'+dates[x.i]+'-'+(from+1)+'-'+(from+take)+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),15000)
+ }
+ if(take<=100000)return download();
+ show('CSV indir','<p>Dosyalar belleği korumak için 100.000 satırlık parçalara ayrılır.</p><label>Parça numarası (1 – '+num(Math.ceil(x.count/100000))+')<input type="number" min="1" max="'+Math.ceil(x.count/100000)+'" id="part" value="1"></label><button id="partGo" class="primary">Parçayı indir</button>');
+ $('partGo').onclick=()=>{if(!$('part').value||!$('part').reportValidity())return;from=(+$('part').value-1)*100000;take=Math.min(100000,x.count-from);download()}
+}
+function resultList(x,a){
+ function list(j){
+  $('resultRows').innerHTML=rowsFor(x,sliceBook(x.book,a,j*30,30)).join('');
+  pageNav('resultPages',j,x.count,30,list);
+ }
+ list(0);$('resultSearch').oninput=e=>{
+  const v=e.target.value.trim();if(!v)return list(0);
+  const pos=findTicket(x.book,a,v);
+  $('resultPages').innerHTML='';
+  $('resultRows').innerHTML=!/^\d+$/.test(v)||v.length!==a.len||+v>=a.size?a.len+' haneli bilet numarasını gir.':pos<0?'Bilet bulunamadı.':rowsFor(x,sliceBook(x.book,a,pos,1)).join('')
+ };
+ $('export').onclick=()=>exportTickets(x,a)
+}
+function rowsFor(x,list){
  const a=plan(x.i);
- return evaluate(a,x.tickets,x.data).sort((l,r)=>r.prize-l.prize).map(t=>{
+ return evaluate(a,list,x.data).sort((l,r)=>r.prize-l.prize).map(t=>{
   const why=t.which<0?'Eşleşme yok':a.tiers[t.which].title+(t.which===0&&a.year?' · '+t.sold+' pay':'');
   return '<div class="item"><span>'+t.n+'<em>'+types[t.d]+'</em></span><span class="'+(t.prize?'profit':'')+'">'+money(t.prize)+'<em>'+why+'</em></span></div>'
  })
 }
 function details(x){
  const a=plan(x.i);
+ const report=settle(a,indexFor(x.book,a),x.data,true);
  const table=x.data.map((arr,j)=>{
-  const t=a.tiers[j],hits=new Set(x.tickets.map(ti=>ti.n.slice(-t.digits)).filter(n=>arr.includes(n)));
+  const t=a.tiers[j],hits=report.hits[j];
   return '<details '+(j===0||hits.size?'open':'')+'><summary><b>'+money(t.value)+'</b>'+t.title+' ('+arr.length+')</summary><div class="numbers">'+[...arr].sort().map(n=>'<span class="'+(hits.has(n)?'hit':'')+'">'+n+'</span>').join('')+'</div></details>'
  }).join('');
- show(label(x),'<p>'+a.date+' · № '+a.no+'</p>'+statsBox(x)+'<p class="note">Amorti: '+x.data.at(-2).join(' ve ')+'. '+(x.replay?'Arşivdeki numaralara uygulanan pay senaryosu. Gerçek bilet doğrulaması için resmî sonuçları kullan.':'Rastgele oluşturulan sonuçlar. Gerçek çekilişi tahmin etmez.')+'</p><h3>Biletler · '+x.tickets.length+'</h3>'+rowsFor(x).join('')+'<button id="export" class="secondary full">Bilet sonuçlarını indir (CSV)</button><h3>Çekilen numaralar</h3><p class="note">Tutarlar tam bilet içindir. Tüm eşleşmeler yeşil görünür. Sadece en yüksek tutar sayılır.</p>'+table+(x.replay?'<p class="note"><a href="https://www.lotobak.com.tr/sonuclar/milli-piyango/'+dates[x.i]+'/" target="_blank" rel="noopener">Arşiv kaynağı</a></p>':''));
- $('export').onclick=()=>{
-  const lines=evaluate(a,x.tickets,x.data).map(t=>[dates[x.i],label(x),t.n,types[t.d],a.price/t.d,t.which<0?'Yok':a.tiers[t.which].title,t.prize.toFixed(2).replace('.',','),a.year?t.sold:''].join(';'));
-  const url=URL.createObjectURL(new Blob(['\uFEFFTarih;Mod;Numara;Tür;Bedel;Eşleşme;İkramiye;Satılan pay\r\n'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
-  const link=document.createElement('a');link.href=url;link.download='PiyangoLab-'+dates[x.i]+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),15000)
- }
+ show(label(x),'<p>'+a.date+' · № '+a.no+'</p>'+statsBox(x)+'<p class="note">Amorti: '+x.data.at(-2).join(' ve ')+'. '+(x.replay?'Arşivdeki numaralara uygulanan pay senaryosu. Gerçek bilet doğrulaması için resmî sonuçları kullan.':'Rastgele oluşturulan sonuçlar. Gerçek çekilişi tahmin etmez.')+'</p><h3>Biletler · '+num(x.count)+'</h3><input id="resultSearch" aria-label="Sonuçlarda ara" placeholder="Numara ara" maxlength="'+a.len+'" inputmode="numeric"><div id="resultPages"></div><div id="resultRows"></div><button id="export" class="secondary full">Bilet sonuçlarını indir (CSV)</button><h3>Çekilen numaralar</h3><p class="note">Tutarlar tam bilet içindir. Tüm eşleşmeler yeşil görünür. Sadece en yüksek tutar sayılır.</p>'+table+(x.replay?'<p class="note"><a href="https://www.lotobak.com.tr/sonuclar/milli-piyango/'+dates[x.i]+'/" target="_blank" rel="noopener">Arşiv kaynağı</a></p>':''));
+ resultList(x,a)
 }
 function finish(){
  if(!run)return;clearInterval(run.timer);
  const x=run.x;run=null;
- const results=evaluate(p,x.tickets,x.data);
- x.prize=sum(results,t=>t.prize);x.wins=results.filter(t=>t.prize>0).length;
+ const report=settle(p,indexFor(tickets,p),x.data,true);
+ x.prize=report.prize;x.wins=report.wins;post(x);renderBank();
  state.logs.unshift(x);state.logs.length=Math.min(state.logs.length,30);
  const win=x.data[0][0];
  $('balls').innerHTML=[...win].map(d=>'<div class="ball">'+d+'</div>').join('');
- $('status').textContent=(x.replay?'Arşiv':'Simülasyon')+' · '+x.wins+' / '+tickets.length+' bilet kazandı';
+ $('status').textContent=(x.replay?'Arşiv':'Simülasyon')+' · '+num(x.wins)+' / '+num(x.count)+' bilet kazandı';
  $('start').innerHTML=icon('play')+'Tekrar çek';$('start').disabled=false;
  $('quick').title='Hızlı çekiliş';$('quick').setAttribute('aria-label',$('quick').title);
  $('date').disabled=false;$('clear').disabled=false;
- paintResult(x);save();tap(true);if(x.prize>x.cost)confetti();
+ paintResult(x,report);save();tap(true);if(x.prize>x.cost)confetti();
 }
 function start(fast=false,replay=false){
  if(run){finish();return}
- if(!tickets.length){toast('Önce en az bir bilet ekle.');$('number').focus();return}
- const x={tickets:tickets.map(t=>({...t})),i:p.i,replay,data:draw(p,replay),cost:cost(),time:Date.now()};
+ if(!ticketCount()){toast('Önce en az bir bilet ekle.');$('number').focus();return}
+ const x={book:{seed:tickets.seed,blocks:tickets.blocks.map(b=>({...b}))},count:ticketCount(),i:p.i,replay,data:draw(p,replay),cost:cost(),time:Date.now()};
  run={x};$('result').hidden=true;
  if(fast||replay||reduced()){finish();if(replay)details(x);return}
  tap();$('start').disabled=true;$('start').textContent='Çekiliyor…';$('clear').disabled=true;$('date').disabled=true;
@@ -422,9 +740,9 @@ $('home').onclick=()=>scrollTo({top:0,behavior:reduced()?'instant':'smooth'});
 $('history').onclick=()=>{
  if(blocked())return;
  const logs=state.logs;
- show('Çekiliş geçmişi',logs.length?'<p class="note">Bu tarayıcıdaki son 30 sonuç. Ayrıntıları görmek için satıra dokun.</p>'+logs.map((x,j)=>'<button class="item" data-log="'+j+'"><span>'+x.data[0][0]+' · '+plan(x.i).date+'<em>'+(x.replay?'Arşiv':'Simülasyon')+' · '+new Date(x.time).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+'</em></span><span>'+money(x.prize)+'<em>'+x.wins+' / '+x.tickets.length+' kazanan</em></span></button>').join('')+'<button class="secondary full" id="wipe">Geçmişi sil</button>':'<p class="empty">İlk çekilişinden sonra sonuçlarını burada görebilirsin.</p>');
+ show('Çekiliş geçmişi',logs.length?'<p class="note">Bu tarayıcıdaki son 30 sonuç. Ayrıntıları görmek için satıra dokun.</p>'+logs.map((x,j)=>'<button class="item" data-log="'+j+'"><span>'+x.data[0][0]+' · '+plan(x.i).date+'<em>'+(x.replay?'Arşiv':'Simülasyon')+' · '+new Date(x.time).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+'</em></span><span>'+money(x.prize)+'<em>'+num(x.wins)+' / '+num(x.count)+' kazanan</em></span></button>').join('')+'<button class="secondary full" id="wipe">Geçmişi sil</button>':'<p class="empty">İlk çekilişinden sonra sonuçlarını burada görebilirsin.</p>');
  $('body').querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>details(logs[+b.dataset.log]));
- if($('wipe'))$('wipe').onclick=()=>promptAction('Geçmiş silinsin mi?','Tüm sonuçlar silinecek. Biletlerin korunacak.','Geçmişi sil',()=>{state.logs=[];save();idle()})
+ if($('wipe'))$('wipe').onclick=()=>promptAction('Geçmiş silinsin mi?','Tüm sonuçlar silinecek. Kasa ve biletlerin korunacak.','Geçmişi sil',()=>{state.logs=[];save();idle()})
 };
 const official='https://www.millipiyangoonline.com/milli-piyango/';
 $('prizes').onclick=()=>{
@@ -435,20 +753,20 @@ $('prizes').onclick=()=>{
 };
 $('stats').onclick=()=>{
  if(blocked())return;
- if(!tickets.length){toast('Analiz için bir bilet ekle.');return}
- show('Tekrarlı çekiliş analizi','<p>'+p.date+' · '+tickets.length+' bilet · '+money(cost())+' / tur</p><p class="hint">Bir turda büyük ikramiyeyi eşleştirme olasılığın '+tickets.length+' / '+num(p.size)+'. Bu hesapta her numara eşit olasılıklıdır.</p><p class="note">Mevcut biletlerinle birbirinden bağımsız çekilişleri dene. Sonuçlar geçmişe eklenmez ve gelecek çekilişleri öngörmez.</p><div class="choices" id="batches">'+[100,1000,10000].map(n=>'<button data-n="'+n+'">'+num(n)+' tur</button>').join('')+'</div><div id="report" aria-live="polite"></div>');
+ if(!ticketCount()){toast('Analiz için bir bilet ekle.');return}
+ show('Tekrarlı çekiliş analizi','<p>'+p.date+' · '+num(ticketCount())+' bilet · '+money(cost())+' / tur</p><p class="hint">Bir turda büyük ikramiyeyi eşleştirme olasılığın '+num(p.size-remaining(tickets,p))+' / '+num(p.size)+'. Bu hesapta her numara eşit olasılıklıdır.</p><p class="note">Mevcut biletlerinle birbirinden bağımsız çekilişleri dene. Sonuçlar kasaya ve geçmişe eklenmez ve gelecek çekilişleri öngörmez.</p><div class="choices" id="batches">'+[100,1000,10000].map(n=>'<button data-n="'+n+'">'+num(n)+' tur</button>').join('')+'</div><div id="report" aria-live="polite"></div>');
  const target=$('report');
  $('batches').querySelectorAll('button').forEach(b=>b.onclick=()=>{
   const n=+b.dataset.n;let j=0,back=0,gain=0,even=0,best=0,any=0,jacks=0;
-  const path=[0],price=cost();
+  const path=[0],price=cost(),idx=indexFor(tickets,p);
   $('batches').querySelectorAll('button').forEach(k=>{k.disabled=true;k.classList.toggle('active',b===k)});
   function batch(){
    if(!$('modal').open||!target.isConnected)return;
    const begin=performance.now();
    do{
-    const data=draw(p),all=evaluate(p,tickets,data),got=sum(all,t=>t.prize);
+    const data=draw(p),all=settle(p,idx,data),got=all.prize;
     back+=got;if(got>0)any++;if(got>price)gain++;if(got===price)even++;if(got>best)best=got;
-    if(all.some(t=>t.which===0))jacks++;j++;if(j%(n/100)===0)path.push(back-price*j)
+    if(all.jack)jacks++;j++;if(j%(n/100)===0)path.push(back-price*j)
    }while(j<n&&performance.now()-begin<18);
    if(j<n){target.innerHTML='<h3>'+num(j)+' / '+num(n)+' tur</h3>';setTimeout(batch,1);return}
    $('batches').querySelectorAll('button').forEach(k=>k.disabled=false);
@@ -460,11 +778,11 @@ $('stats').onclick=()=>{
 };
 $('help').onclick=()=>show('Nasıl çalışır?',`
 <p>Bu bağımsız Milli Piyango simülasyonunda para yatırılmaz, bilet satılmaz ve ödeme yapılmaz. Sonuçlar rastgeledir.</p>
-<h3>1. Çekiliş ve bilet</h3><p>Tarihe dokunarak 2026 takviminden veya 31 Aralık 2025’ten seçim yap. Örnek çeyrek bileti değiştirmek için biletin üstüne dokun. Her numaradan tek bir pay ekleyebilirsin.</p>
+<h3>1. Çekiliş ve bilet</h3><p>Tarihe dokunarak 2026 takviminden veya 31 Aralık 2025’ten seçim yap. Örnek çeyrek bileti değiştirmek için biletin üstüne dokun. Toplu ekle ile dilediğin adedi yaz. Önce farklı numaralar verilir. Numara havuzu bitince ek biletler kopya sayılır ve aynı numaraya birlikte ikramiye çıkar. Bu sanal kopyalar gerçek bilet adedini temsil etmez.</p>
 <h3>2. Çekiliş</h3><p>Oynat düğmesi animasyonu başlatır. Çift ok sonucu hemen gösterir. Her ödül kategorisinde farklı numaralar çekilir. Aynı numara başka bir kategoride de çıkabilir.</p>
 <h3>3. İkramiye</h3><p>Son hane ödülleri kendi kategorisinde çekilen sayı ile karşılaştırılır. Amorti son rakamın iki amorti rakamından biriyle eşleşmesidir. Teselli için büyük ikramiye numarasından sadece bir basamak farklı olmalı. Çakışırsa en yüksek ödül geçerlidir.</p>
 <p>Normalde tam, yarım ve çeyrek biletler tutarın sırasıyla tamamını, yarısını ve dörtte birini alır. Yılbaşı büyük ikramiyesinde bilet düzenleme ekranından satılan pay adedini değiştirebilirsin.</p>
-<h3>Modelin sınırları</h3><p>Satış verileri kullanılmaz. Her geçerli numara için en az bir payın satıldığı, aksi seçilmedikçe tüm payların satıldığı varsayılır. Arşiv karşılaştırmasında da bu senaryo geçerlidir. Vergi kesintileri hesaba katılmaz.</p>
+<h3>4. Toplam kasa</h3><p>Kasa = başlangıç bakiyesi + brüt ikramiyeler − bilet bedelleri. Bilet eklerken ödeme yapılmaz. Her simülasyon turunda biletler yeniden hesaba katılır. Kasa kartına dokunarak başlangıç bakiyeni değiştirebilirsin. Analiz ve arşiv karşılaştırmaları kasaya dahil edilmez. Önceki sürümden geçerken tarayıcıda kayıtlı en son 30 sonuç kullanılır.</p><h3>Modelin sınırları</h3><p>Satış verileri kullanılmaz. Her geçerli numara için en az bir payın satıldığı, aksi seçilmedikçe tüm payların satıldığı varsayılır. Arşiv karşılaştırmasında da bu senaryo geçerlidir. Vergi kesintileri hesaba katılmaz.</p>
 <p>Biletlerin ve son 30 sonucun bu tarayıcıda kalır. Tarayıcı verilerini temizlersen silinir.</p>
 <div class="stack"><a href="${official}milli-piyango-ne-kadar-kazanabilirsin" target="_blank" rel="noopener">Resmî plan ve takvim</a><a href="${official}yilbasi-cekilisi-bileti" target="_blank" rel="noopener">Yılbaşı paylaşım kuralı</a><a href="${official}yilbasi-cekilis-sonuclari-bilet-sorgulama" target="_blank" rel="noopener">Resmî yılbaşı sonuçları</a></div>`);
 soundUI();change(state.i);backdrop();
